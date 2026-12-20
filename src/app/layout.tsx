@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { schemeScript } from "@/lib/color-scheme";
+import { site } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
-  title: "Mikołaj Cholewa | Fullstack Developer Portfolio",
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name}: ${site.role}`,
+    template: `%s | ${site.name}`,
+  },
   description:
-    "Ekspert React i pasjonat nowoczesnych technologii. Przekształcam złożone pomysły w intuicyjne i wydajne doświadczenia webowe.",
+    "Projektuję i buduję aplikacje webowe w React, Next.js i TypeScript, od interfejsu i animacji 3D po API i bazę danych.",
 };
 
 export default function RootLayout({
@@ -24,11 +27,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+    <html lang="pl" className={schibsted.variable}>
+      <head>
+        {/* The inline script may change content to a stored choice before the
+            first paint; React must not undo that. */}
+        <meta
+          name="color-scheme"
+          content="light dark"
+          suppressHydrationWarning
+        />
+        <script dangerouslySetInnerHTML={{ __html: schemeScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
+        <SiteHeader />
+        <main className="flex-1 pt-header">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
