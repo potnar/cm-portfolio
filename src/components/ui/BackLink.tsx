@@ -9,19 +9,22 @@ type BackLinkProps = {
 };
 
 export function BackLink({
-  href = "/#projects",
-  children = "Powrót do strony głównej",
+  href = "/#projekty",
+  children = "Wszystkie projekty",
   className,
 }: BackLinkProps) {
   return (
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-2 text-muted hover:text-foreground transition-colors",
+        "group inline-flex min-h-11 items-center gap-2 font-semibold text-muted transition-colors hover:text-foreground",
         className,
       )}
     >
-      <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+      <ArrowLeft
+        aria-hidden
+        className="size-4 transition-transform group-hover:-translate-x-1 motion-reduce:transition-none"
+      />
       {children}
     </Link>
   );

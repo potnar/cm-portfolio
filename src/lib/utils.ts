@@ -6,7 +6,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       container: ["wide", "narrow"],
-      spacing: ["gutter", "section", "section-sm"],
+      spacing: ["gutter", "header", "section", "section-sm"],
       text: [
         "display",
         "title",
@@ -15,8 +15,7 @@ const twMerge = extendTailwindMerge({
         "heading-md",
         "heading-sm",
         "lead",
-        "eyebrow",
-        "label",
+        "meta",
       ],
     },
   },

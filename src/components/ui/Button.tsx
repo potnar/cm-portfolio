@@ -2,20 +2,21 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors cursor-pointer";
+  "inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors";
 
 const variants = {
-  primary: "bg-foreground text-background hover:bg-foreground-hover",
-  secondary: "bg-surface border border-border hover:bg-surface-strong",
-  accent: "bg-accent text-background transition hover:brightness-110",
-  gradient:
-    "bg-gradient-to-r from-primary-strong to-secondary-deep font-black shadow-lg shadow-secondary-strong/20 transition-transform hover:scale-105",
+  primary:
+    "bg-primary text-white shadow-[0_0_32px_-6px] shadow-primary hover:bg-primary-hover",
+  outline:
+    "border-[1.5px] border-border-strong text-foreground hover:border-foreground",
+  quiet: "text-foreground hover:text-primary-bright",
+  light: "bg-white text-band hover:bg-band-muted",
 };
 
 const sizes = {
-  md: "px-6 py-3",
-  lg: "px-8 py-4",
-  xl: "px-10 py-5 text-lg",
+  sm: "min-h-11 px-5 text-base",
+  md: "min-h-14 px-7 text-lg",
+  bare: "min-h-11",
 };
 
 type ButtonProps = {
@@ -29,7 +30,7 @@ type ButtonProps = {
 
 export function Button({
   variant = "primary",
-  size = "lg",
+  size = "md",
   className,
   ...props
 }: ButtonProps) {
@@ -45,9 +46,5 @@ export function Button({
     return <Link href={href} {...rest} className={classes} />;
   }
 
-  const external = href.startsWith("http")
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
-
-  return <a href={href} {...external} {...rest} className={classes} />;
+  return <a href={href} {...rest} className={classes} />;
 }

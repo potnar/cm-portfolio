@@ -3,134 +3,256 @@
 @source "../app";
 
 @theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans:
+    var(--font-schibsted), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
-  /* Base */
-  --color-background: #000000;
-  --color-foreground: #ffffff;
-  --color-foreground-hover: oklch(92% 0.004 286.32);
+  /* Colors follow the page's color-scheme: each token picks its light or dark
+     value from the raw palettes below with light-dark(). Lightning CSS, which
+     Tailwind runs, compiles light-dark() for browsers that lack it. */
+  --color-background: light-dark(
+    var(--light-background),
+    var(--dark-background)
+  );
+  --color-surface: light-dark(var(--light-surface), var(--dark-surface));
+  --color-surface-raised: light-dark(
+    var(--light-surface-raised),
+    var(--dark-surface-raised)
+  );
+  --color-foreground: light-dark(
+    var(--light-foreground),
+    var(--dark-foreground)
+  );
+  --color-muted: light-dark(var(--light-muted), var(--dark-muted));
+  --color-subtle: light-dark(var(--light-subtle), var(--dark-subtle));
+  --color-border: light-dark(var(--light-border), var(--dark-border));
+  --color-border-strong: light-dark(
+    var(--light-border-strong),
+    var(--dark-border-strong)
+  );
+  /* primary fills buttons; primary-bright is the accent for text and lines. */
+  --color-primary: light-dark(var(--light-primary), var(--dark-primary));
+  --color-primary-hover: light-dark(
+    var(--light-primary-hover),
+    var(--dark-primary-hover)
+  );
+  --color-primary-bright: light-dark(
+    var(--light-primary-bright),
+    var(--dark-primary-bright)
+  );
+  --color-primary-soft: light-dark(
+    var(--light-primary-soft),
+    var(--dark-primary-soft)
+  );
 
-  /* Text */
-  --color-muted: oklch(70.5% 0.015 286.067);
-  --color-subtle: oklch(55.2% 0.016 285.938);
-
-  /* Surfaces */
-  --color-surface: rgb(255 255 255 / 0.05);
-  --color-surface-hover: rgb(255 255 255 / 0.07);
-  --color-surface-strong: rgb(255 255 255 / 0.1);
-  --color-surface-solid: oklch(21% 0.006 285.885);
-
-  /* Borders */
-  --color-border: rgb(255 255 255 / 0.1);
-  --color-border-subtle: rgb(255 255 255 / 0.05);
-  --color-border-strong: rgb(255 255 255 / 0.2);
-
-  /* Brand */
-  --color-primary: oklch(78.9% 0.154 211.53);
-  --color-primary-strong: oklch(71.5% 0.143 215.221);
-  --color-secondary: oklch(71.4% 0.203 305.504);
-  --color-secondary-strong: oklch(62.7% 0.265 303.9);
-  --color-secondary-deep: oklch(55.8% 0.288 302.321);
-  --color-tertiary: oklch(76.5% 0.177 163.223);
+  /* Band: the cobalt contact section at the end of every page */
+  --color-band: #2b44ff;
+  --color-band-foreground: #ffffff;
+  --color-band-muted: #e3e8ff;
+  --color-band-border: #5468ff;
 
   /* Type: text-{name} sets size, line height, tracking and weight together.
-     Body copy stays on the default scale (text-xs, text-sm, text-base, text-lg). */
-  --text-display: 3rem; /* home hero; 6rem from md */
-  --text-display--line-height: 1.25;
-  --text-display--letter-spacing: -0.05em;
-  --text-display--font-weight: 900;
+     Body copy stays on the default scale (text-sm to text-2xl). */
+  --text-display: 2.75rem; /* home hero; grows at md, xl and 2xl */
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 800;
 
-  --text-title: 3rem; /* page title; 4.5rem from md */
-  --text-title--line-height: 1;
-  --text-title--letter-spacing: -0.05em;
-  --text-title--font-weight: 900;
+  --text-title: 2.5rem; /* page title; 4rem from md, 4.5rem from xl */
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 800;
 
-  --text-heading-xl: 2.25rem; /* section title; 3rem from md */
-  --text-heading-xl--line-height: calc(2.5 / 2.25);
-  --text-heading-xl--letter-spacing: -0.025em;
-  --text-heading-xl--font-weight: 900;
+  --text-heading-xl: 2rem; /* section title; 3rem from md */
+  --text-heading-xl--line-height: 1.05;
+  --text-heading-xl--letter-spacing: -0.03em;
+  --text-heading-xl--font-weight: 800;
 
-  --text-heading-lg: 1.875rem;
-  --text-heading-lg--line-height: calc(2.25 / 1.875);
+  --text-heading-lg: 1.5rem;
+  --text-heading-lg--line-height: 1.2;
+  --text-heading-lg--letter-spacing: -0.02em;
   --text-heading-lg--font-weight: 700;
 
-  --text-heading-md: 1.5rem;
-  --text-heading-md--line-height: calc(2 / 1.5);
+  --text-heading-md: 1.375rem; /* card titles */
+  --text-heading-md--line-height: 1.25;
+  --text-heading-md--letter-spacing: -0.015em;
   --text-heading-md--font-weight: 700;
 
-  --text-heading-sm: 1.25rem;
-  --text-heading-sm--line-height: calc(1.75 / 1.25);
+  --text-heading-sm: 1.0625rem; /* list titles, layer names */
+  --text-heading-sm--line-height: 1.35;
   --text-heading-sm--font-weight: 700;
 
-  --text-lead: 1.25rem;
-  --text-lead--line-height: 1.625;
+  --text-lead: 1.125rem; /* intro paragraphs; 1.25rem from md */
+  --text-lead--line-height: 1.6;
 
-  --text-eyebrow: 0.875rem; /* pair with uppercase */
-  --text-eyebrow--line-height: calc(1.25 / 0.875);
-  --text-eyebrow--letter-spacing: 0.1em;
-  --text-eyebrow--font-weight: 700;
-
-  --text-label: 0.625rem; /* pair with uppercase */
-  --text-label--line-height: 1.5;
-  --text-label--letter-spacing: 0.05em;
-  --text-label--font-weight: 700;
+  --text-meta: 0.875rem; /* tech lists, captions */
+  --text-meta--line-height: 1.45;
+  --text-meta--font-weight: 600;
 
   /* Radius: the only steps in use; pills and dots use rounded-full */
   --radius-*: initial;
-  --radius-sm: 0.25rem; /* tags */
-  --radius-lg: 0.5rem; /* compact buttons, logo mark */
-  --radius-xl: 0.75rem; /* small cards */
-  --radius-2xl: 1rem; /* cards, icon badges, chips */
-  --radius-3xl: 1.5rem; /* large cards, panels */
+  --radius-sm: 0.25rem; /* layer swatches */
+  --radius-md: 0.75rem; /* buttons, small panels */
+  --radius-lg: 1.25rem; /* cards, screenshots */
 
   /* Spacing: layout rhythm on top of the numeric scale */
-  --spacing-gutter: 1.5rem; /* horizontal page padding */
+  --spacing-gutter: 1.25rem; /* horizontal page padding; grows at md and xl */
+  --spacing-header: 4.5rem; /* height of the fixed header */
   --spacing-section: 6rem;
-  --spacing-section-sm: 5rem;
+  --spacing-section-sm: 4rem;
 
   /* Layout: max widths include the gutter on each side */
-  --container-wide: 83rem;
-  --container-narrow: 56rem;
+  --container-wide: 120rem;
+  --container-narrow: 48rem;
 }
 
-/* Accent is scoped: set data-accent on any wrapper to recolor *-accent utilities inside it. */
-@theme inline {
-  --color-accent: var(--accent);
-}
-
-:root,
-[data-accent="cyan"] {
-  --accent: oklch(78.9% 0.154 211.53);
-}
-
-[data-accent="blue"] {
-  --accent: oklch(70.7% 0.165 254.624);
-}
-
-[data-accent="emerald"] {
-  --accent: oklch(76.5% 0.177 163.223);
-}
-
-[data-accent="orange"] {
-  --accent: oklch(75% 0.183 55.934);
-}
-
-[data-accent="purple"] {
-  --accent: oklch(71.4% 0.203 305.504);
-}
-
-/* The largest type styles step up from the md breakpoint. */
+/* Raw palettes. Light: cool paper ground, deep ink text. Dark: near-black
+   navy ground, white text. Both share the cobalt brand. */
 :root {
-  @variant md {
-    --text-display: 6rem;
-    --text-title: 4.5rem;
-    --text-heading-xl: 3rem;
-    --text-heading-xl--line-height: 1;
+  --light-background: #f3f5fa;
+  --light-surface: #ffffff;
+  --light-surface-raised: #e9ecf5;
+  --light-foreground: #0c1230;
+  --light-muted: #48516f;
+  --light-subtle: #5d6584;
+  --light-border: #d6dbe8;
+  --light-border-strong: #b5bdd3;
+  --light-primary: #2b44ff;
+  --light-primary-hover: #1f35e0;
+  --light-primary-bright: #2b44ff;
+  --light-primary-soft: #e3e8ff;
+
+  --dark-background: #070b1f;
+  --dark-surface: #0e1430;
+  --dark-surface-raised: #141b3d;
+  --dark-foreground: #ffffff;
+  --dark-muted: #a9b2d6;
+  --dark-subtle: #7f89b5;
+  --dark-border: #1f2750;
+  --dark-border-strong: #2e3866;
+  --dark-primary: #3d55ff;
+  --dark-primary-hover: #5068ff;
+  --dark-primary-bright: #8a9bff;
+  --dark-primary-soft: #121b4f;
+}
+
+/* Follow the system by default; the theme toggle pins a scheme by setting the
+   color-scheme <meta> in the document head, and CSS follows the <meta>. */
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
   }
 }
 
-body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+/* dark: styles apply when the page renders dark, whether the visitor chose it
+   with the toggle or follows a dark system setting. */
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+/* Themed colors for inline SVG and swatches: the element sets a light and a
+   dark value in custom properties, and light-dark() picks one. */
+@utility fill-scheme {
+  fill: light-dark(var(--light), var(--dark));
+}
+
+@utility stroke-scheme {
+  stroke: light-dark(var(--stroke-light), var(--stroke-dark));
+}
+
+@utility bg-scheme {
+  background-color: light-dark(var(--light), var(--dark));
+}
+
+@utility outline-scheme {
+  box-shadow: inset 0 0 0 1.5px light-dark(var(--ring-light), var(--ring-dark));
+}
+
+/* The largest type styles and the gutter step up at wider breakpoints. */
+:root {
+  @variant md {
+    --text-display: 4.5rem;
+    --text-title: 4rem;
+    --text-heading-xl: 3rem;
+    --text-lead: 1.25rem;
+    --spacing-gutter: 2.5rem;
+  }
+  @variant xl {
+    --text-display: 6rem;
+    --text-title: 4.5rem;
+    --spacing-gutter: 4rem;
+  }
+  @variant 2xl {
+    --text-display: 7rem;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-bright);
+    outline-offset: 3px;
+  }
+}
+
+/* The fixed header is see-through over the hero and turns solid once the
+   page scrolls, where scroll-driven animations are supported; elsewhere it is
+   solid from the start. */
+.site-header {
+  background-color: color-mix(
+    in oklab,
+    var(--color-background) 80%,
+    transparent
+  );
+  border-color: var(--color-border);
+  backdrop-filter: blur(14px);
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: site-header-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 6rem;
+  }
+
+  @keyframes site-header-solid {
+    from {
+      background-color: transparent;
+      border-color: transparent;
+      backdrop-filter: blur(0);
+    }
+  }
 }
