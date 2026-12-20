@@ -44,6 +44,11 @@
     var(--dark-primary-soft)
   );
 
+  /* Winter: falling flakes and icicles follow the scheme; the caps on the
+     filled buttons sit on cobalt or white, so they are white in both. */
+  --color-snow: light-dark(var(--light-snow), var(--dark-snow));
+  --color-snowcap: #ffffff;
+
   /* Band: the cobalt contact section at the end of every page */
   --color-band: #2b44ff;
   --color-band-foreground: #ffffff;
@@ -120,6 +125,7 @@
   --light-primary-hover: #1f35e0;
   --light-primary-bright: #2b44ff;
   --light-primary-soft: #e3e8ff;
+  --light-snow: #aab6e6;
 
   --dark-background: #070b1f;
   --dark-surface: #0e1430;
@@ -133,6 +139,7 @@
   --dark-primary-hover: #5068ff;
   --dark-primary-bright: #8a9bff;
   --dark-primary-soft: #121b4f;
+  --dark-snow: #ffffff;
 }
 
 /* Follow the system by default; the theme toggle pins a scheme by setting the
@@ -162,6 +169,10 @@
     }
   }
 }
+
+/* winter: styles apply from December to February, when the head script sets
+   <html data-snow> (see src/lib/snow.ts). */
+@custom-variant winter (&:where(:root[data-snow] *));
 
 /* Themed colors for inline SVG and swatches: the element sets a light and a
    dark value in custom properties, and light-dark() picks one. */
@@ -254,5 +265,246 @@
       border-color: transparent;
       backdrop-filter: blur(0);
     }
+  }
+}
+
+/* Winter snow (see src/lib/snow.ts). Everything here runs on the compositor:
+   the flakes and the snow on buttons move only with transforms and opacity,
+   so the effect costs no JavaScript and no main-thread time. */
+
+/* Falling snow: every flake is its own element with its own speed, start,
+   size and drift (set in Snowfall.tsx), so no two move in step. The flake
+   falls at a steady speed, as snow does once it reaches terminal velocity,
+   while its dot sways on two overlapping cycles of different lengths; their
+   sum never repeats in an obvious way. Near flakes are bigger, brighter,
+   faster and sway wider than far ones. It only runs when the visitor allows
+   motion; still flakes would read as dust. */
+.snowfall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+
+  :root[data-snow="on"] & {
+    @media (prefers-reduced-motion: no-preference) {
+      display: block;
+    }
+  }
+
+  @media print {
+    display: none !important;
+  }
+
+  & > i {
+    position: absolute;
+    top: -1rem;
+    left: var(--x);
+    translate: 0 0;
+    opacity: var(--opacity);
+    animation: snowfall-fall var(--fall) linear var(--delay) infinite;
+
+    /* Phones get half the flakes. */
+    &:nth-child(n + 33) {
+      display: none;
+
+      @variant md {
+        display: block;
+      }
+    }
+
+    &::before {
+      content: "";
+      display: block;
+
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(closest-side, var(--color-snow) 55%, #0000);
+      translate: 0 0;
+      transform: translateX(0);
+      animation:
+        snowfall-sway var(--sway-time) ease-in-out var(--delay) infinite
+          alternate,
+        snowfall-drift calc(var(--sway-time) * 2.7) ease-in-out var(--delay)
+          infinite alternate;
+    }
+  }
+}
+
+@keyframes snowfall-fall {
+  to {
+    translate: 0 calc(100vh + 2rem);
+  }
+}
+
+@keyframes snowfall-sway {
+  from {
+    translate: calc(-1 * var(--sway)) 0;
+  }
+  to {
+    translate: var(--sway) 0;
+  }
+}
+
+@keyframes snowfall-drift {
+  from {
+    transform: translateX(calc(-0.6 * var(--sway)));
+  }
+  to {
+    transform: translateX(calc(0.6 * var(--sway)));
+  }
+}
+
+/* Snow on the filled buttons. With motion allowed, the snow on top is the
+   SnowPile canvas: it builds up where flakes land and spills over the edges
+   (src/lib/snow-pile.ts). With reduced motion, a still cap is drawn here
+   instead (::before). Icicles (::after) form under the bottom edge either
+   way. Hovering or focusing the button shakes it and throws the snow off. */
+@layer components {
+  .snow-cap {
+    rotate: 0deg;
+  }
+
+  /* Placement is set on the element (SnowPile.tsx); this only decides when
+     it shows. */
+  .snow-pile {
+    display: none;
+    /* The canvas reads the flake color from here. */
+    color: var(--color-snow);
+
+    :root[data-snow="on"] & {
+      @media (prefers-reduced-motion: no-preference) {
+        display: block;
+      }
+    }
+  }
+
+  :root[data-snow="on"] .snow-cap {
+    /* Above the falling snow, which then passes behind the button rather
+       than through it. */
+    z-index: 31;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      translate: 0 0;
+      scale: 1;
+      /* Coming back: wait, jump home while hidden, then settle in. */
+      transition:
+        opacity 0.8s ease 1.2s,
+        scale 0.8s ease 1.2s,
+        translate 0s linear 1.2s;
+    }
+
+    /* The still cap: lumps of snow on a flat bank over the top edge. */
+    &::before {
+      display: none;
+      inset-inline: 0.375rem;
+      top: -0.4375rem;
+      height: 0.875rem;
+      border-radius: 0 0 0.375rem 0.375rem;
+      background:
+        radial-gradient(closest-side, var(--color-snowcap) 92%, #0000) 0
+          0.125rem / 24% 0.625rem no-repeat,
+        radial-gradient(closest-side, var(--color-snowcap) 92%, #0000) 22% 0 /
+          30% 0.75rem no-repeat,
+        radial-gradient(closest-side, var(--color-snowcap) 92%, #0000) 52%
+          0.0625rem / 26% 0.6875rem no-repeat,
+        radial-gradient(closest-side, var(--color-snowcap) 92%, #0000) 78% 0 /
+          28% 0.75rem no-repeat,
+        radial-gradient(closest-side, var(--color-snowcap) 92%, #0000) 100%
+          0.1875rem / 20% 0.5625rem no-repeat,
+        linear-gradient(var(--color-snowcap), var(--color-snowcap)) 50% 100% /
+          100% 0.4375rem no-repeat;
+      filter: drop-shadow(0 1px 1px rgb(12 18 48 / 0.3));
+
+      @media (prefers-reduced-motion: reduce) {
+        display: block;
+      }
+    }
+
+    /* Icicles of different lengths along the straight part of the bottom.
+       With motion allowed they form slowly, after the snow has settled. */
+    &::after {
+      top: 100%;
+      inset-inline: 1.25rem;
+      height: 0.75rem;
+      transform-origin: top;
+      background-color: var(--color-snow);
+      clip-path: polygon(
+        0 0,
+        4% 0,
+        6% 55%,
+        8% 0,
+        27% 0,
+        30% 100%,
+        33% 0,
+        50% 0,
+        52% 45%,
+        54% 0,
+        73% 0,
+        76% 80%,
+        79% 0,
+        92% 0,
+        94% 50%,
+        96% 0,
+        100% 0
+      );
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: snow-icicles-build 60s ease-out both;
+      }
+    }
+
+    &:is(:hover, :focus-visible) {
+      &::before,
+      &::after {
+        animation: none;
+        opacity: 0;
+        transition:
+          opacity 0.45s ease-in 0.1s,
+          scale 0.45s ease-in 0.1s,
+          translate 0.45s cubic-bezier(0.55, 0, 1, 0.45) 0.1s;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: snow-shake 0.5s ease-in-out;
+
+        &::after {
+          translate: 0 1.25rem;
+          scale: 1 0.6;
+        }
+      }
+    }
+  }
+}
+
+@keyframes snow-icicles-build {
+  0%,
+  30% {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes snow-shake {
+  20% {
+    rotate: -3deg;
+  }
+  40% {
+    rotate: 2.5deg;
+  }
+  60% {
+    rotate: -1.5deg;
+  }
+  80% {
+    rotate: 1deg;
   }
 }

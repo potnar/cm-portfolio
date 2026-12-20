@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Snowfall } from "@/components/Snowfall";
 import { schemeScript } from "@/lib/color-scheme";
 import { site } from "@/lib/site";
+import { snowScript } from "@/lib/snow";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({
@@ -27,7 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" className={schibsted.variable}>
+    // The snow script sets data-snow on <html> before React hydrates it.
+    <html lang="pl" className={schibsted.variable} suppressHydrationWarning>
       <head>
         {/* The inline script may change content to a stored choice before the
             first paint; React must not undo that. */}
@@ -37,11 +40,13 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: schemeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: snowScript }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <SiteHeader />
         <main className="flex-1 pt-header">{children}</main>
         <SiteFooter />
+        <Snowfall />
       </body>
     </html>
   );
