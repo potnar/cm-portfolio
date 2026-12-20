@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { SnowPile } from "@/components/SnowPile";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors";
+  "relative inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors";
 
 const variants = {
   primary:
@@ -12,6 +13,9 @@ const variants = {
   quiet: "text-foreground hover:text-primary-bright",
   light: "bg-white text-band hover:bg-band-muted",
 };
+
+/** The filled variants carry snow in winter (see `.snow-cap` in globals.css). */
+const snowy = new Set<keyof typeof variants>(["primary", "light"]);
 
 const sizes = {
   sm: "min-h-11 px-5 text-base",
@@ -32,19 +36,45 @@ export function Button({
   variant = "primary",
   size = "md",
   className,
+  children,
   ...props
 }: ButtonProps) {
-  const classes = cn(base, variants[variant], sizes[size], className);
+  const snow = snowy.has(variant);
+  const classes = cn(
+    base,
+    variants[variant],
+    sizes[size],
+    snow && "snow-cap",
+    className,
+  );
+  const content = (
+    <>
+      {children}
+      {snow && <SnowPile />}
+    </>
+  );
 
   if (props.href === undefined) {
-    return <button type="button" {...props} className={classes} />;
+    return (
+      <button type="button" {...props} className={classes}>
+        {content}
+      </button>
+    );
   }
 
   const { href, ...rest } = props;
 
   if (href.startsWith("/") || href.startsWith("#")) {
-    return <Link href={href} {...rest} className={classes} />;
+    return (
+      <Link href={href} {...rest} className={classes}>
+        {content}
+      </Link>
+    );
   }
 
-  return <a href={href} {...rest} className={classes} />;
+  return (
+    <a href={href} {...rest} className={classes}>
+      {content}
+    </a>
+  );
 }

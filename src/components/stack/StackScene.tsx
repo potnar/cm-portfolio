@@ -1,9 +1,18 @@
 // The hero's WebGL layer stack: four plates in a lit scene, with glowing edges
-// in the dark color scheme. It explodes as the visitor scrolls through the story beside it and
-// highlights the layer being described. Client only: HeroStory loads it with
-// next/dynamic and ssr: false.
+// in the dark color scheme. It explodes as the visitor scrolls through the
+// story beside it and highlights the layer being described. Client only:
+// HeroStage loads it with next/dynamic and ssr: false, and only on devices
+// that run it well and for visitors who have not asked for reduced motion.
 
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -13,18 +22,40 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { layerById, type LayerId } from "@/content/layers";
 import type { Scheme } from "@/lib/color-scheme";
+import type { SceneTier } from "@/lib/scene-tier";
 import { PLATE, STACK_ORDER } from "./geometry";
+
+/** lite drops what costs the most and shows the least: the clear-coated glass
+    shader and bloom, and renders at a lower pixel ratio. It keeps the
+    image-based lighting, without which the plates turn dull and dark. */
+export type SceneQuality = Exclude<SceneTier, "static">;
 
 export type StackSceneProps = {
   /** The layer the story is describing, or null in the hero. */
   active: LayerId | null;
   /** Scroll progress through the story, 0 to 1, updated outside React. */
   progress: { readonly current: number };
-  reducedMotion: boolean;
+  quality: SceneQuality;
   running: boolean;
   scheme: Scheme;
-  onReady: () => void;
+  /** True once the shaders are compiled and frames can be drawn without a
+      stall; false again when the scene unmounts. */
+  onReadyChange: (ready: boolean) => void;
+  /** Called when the browser has no hardware WebGL 2 for the scene. */
+  onUnsupported: () => void;
 };
+
+const CONTEXT: WebGLContextAttributes = {
+  alpha: true,
+  antialias: true,
+  powerPreference: "high-performance",
+  // Refused when the browser would render in software (no GPU, a blocklisted
+  // driver), where the scene would crawl and block the page.
+  failIfMajorPerformanceCaveat: true,
+};
+
+/** Never settles. R3F waits on it while the parent unmounts the scene. */
+const NO_RENDERER = new Promise<never>(() => {});
 const { damp, lerp, smoothstep } = THREE.MathUtils;
 const T = PLATE.thickness / 2;
 const GAP_HERO = 1.05;
@@ -256,7 +287,7 @@ function UiDetails() {
   );
 }
 
-function MotionDetails({ reducedMotion }: { reducedMotion: boolean }) {
+function MotionDetails() {
   const shape = useRef<THREE.Group>(null!);
   const geometry = useMemo(() => new THREE.IcosahedronGeometry(0.42, 0), []);
   const edges = useMemo(() => new THREE.EdgesGeometry(geometry), [geometry]);
@@ -265,7 +296,6 @@ function MotionDetails({ reducedMotion }: { reducedMotion: boolean }) {
   const wire = useMemo(() => line(glow(...palette.shape)), [palette]);
 
   useFrame((_, dt) => {
-    if (reducedMotion) return;
     shape.current.rotation.y += dt * 0.35;
     shape.current.rotation.x += dt * 0.12;
   });
@@ -284,14 +314,14 @@ function Plate({
   active,
   dimmed,
   progress,
-  reducedMotion,
+  quality,
 }: {
   id: LayerId;
   index: number;
   active: boolean;
   dimmed: boolean;
   progress: StackSceneProps["progress"];
-  reducedMotion: boolean;
+  quality: SceneQuality;
 }) {
   const palette = usePalette();
   const colors = layerById[id].color[palette.scheme];
@@ -302,23 +332,23 @@ function Plate({
     [],
   );
   const edges = useMemo(() => new THREE.EdgesGeometry(geometry), [geometry]);
-  const surface = useMemo(
-    () =>
-      id === "motion"
-        ? remember(
-            new THREE.MeshPhysicalMaterial({
-              color: colors.top,
-              opacity: palette.glass.opacity,
-              roughness: 0.08,
-              metalness: 0,
-              clearcoat: 1,
-              envMapIntensity: palette.glass.env,
-              depthWrite: false,
-            }),
-          )
-        : standard(colors.top, { envMapIntensity: palette.env }),
-    [id, colors, palette],
-  );
+  const surface = useMemo(() => {
+    if (id !== "motion") {
+      return standard(colors.top, { envMapIntensity: palette.env });
+    }
+    const glass = {
+      color: colors.top,
+      opacity: palette.glass.opacity,
+      roughness: 0.08,
+      metalness: 0,
+      envMapIntensity: palette.glass.env,
+      depthWrite: false,
+    };
+    // The clear coat is the scene's most expensive shader; lite does without.
+    return quality === "full"
+      ? remember(new THREE.MeshPhysicalMaterial({ ...glass, clearcoat: 1 }))
+      : standard(colors.top, glass);
+  }, [id, colors, palette, quality]);
   const edge = useMemo(
     () => line(glow(colors.edge, palette.edge)),
     [colors, palette],
@@ -335,34 +365,25 @@ function Plate({
 
     // The plates drop in one after another, top first, then their details rise.
     const order = STACK_ORDER.length - 1 - index;
-    const fall = reducedMotion
-      ? 1
-      : smoothstep(since, 0.1 + order * 0.12, 1.1 + order * 0.12);
-    const grow = reducedMotion
-      ? 1
-      : smoothstep(since, 0.9 + index * 0.1, 1.5 + index * 0.1);
+    const fall = smoothstep(since, 0.1 + order * 0.12, 1.1 + order * 0.12);
+    const grow = smoothstep(since, 0.9 + index * 0.1, 1.5 + index * 0.1);
     details.current.scale.set(1, Math.max(grow, 0.001), 1);
 
-    const gap = reducedMotion ? GAP_STORY * 0.85 : storyGap(progress.current);
     const y =
-      (index - (STACK_ORDER.length - 1) / 2) * gap +
+      (index - (STACK_ORDER.length - 1) / 2) * storyGap(progress.current) +
       (active ? LIFT : 0) +
       (1 - fall) * 3;
-    group.current.position.y = reducedMotion
-      ? y
-      : damp(group.current.position.y, y, 10, dt);
+    group.current.position.y = damp(group.current.position.y, y, 10, dt);
 
     const fade = (dimmed ? DIMMED : 1) * fall;
     group.current.traverse((object) => {
       const m = (object as THREE.Mesh).material;
       if (!m || Array.isArray(m)) return;
-      const target = m.userData.opacity * fade;
-      m.opacity = reducedMotion ? target : damp(m.opacity, target, 9, dt);
+      m.opacity = damp(m.opacity, m.userData.opacity * fade, 9, dt);
     });
 
     const edgeColor: THREE.Color = active ? brightEdge : edge.userData.color;
-    if (reducedMotion) edge.color.copy(edgeColor);
-    else edge.color.lerp(edgeColor, 1 - Math.exp(-8 * dt));
+    edge.color.lerp(edgeColor, 1 - Math.exp(-8 * dt));
   });
 
   return (
@@ -373,20 +394,14 @@ function Plate({
         {id === "data" && <DataDetails />}
         {id === "api" && <ApiDetails />}
         {id === "ui" && <UiDetails />}
-        {id === "motion" && <MotionDetails reducedMotion={reducedMotion} />}
+        {id === "motion" && <MotionDetails />}
       </group>
     </group>
   );
 }
 
 /** Packets of data travelling down the left corner and back up the right. */
-function Packets({
-  progress,
-  reducedMotion,
-}: {
-  progress: StackSceneProps["progress"];
-  reducedMotion: boolean;
-}) {
+function Packets({ progress }: { progress: StackSceneProps["progress"] }) {
   const group = useRef<THREE.Group>(null!);
   const rails = useRef<THREE.LineSegments>(null!);
   const packetGeometry = useMemo(
@@ -417,7 +432,7 @@ function Packets({
     const bottom = -gap * 1.5 + T;
     rails.current.scale.y = (top - bottom) / 2;
     rails.current.position.y = (top + bottom) / 2;
-    group.current.visible = !reducedMotion && t > 1.8;
+    group.current.visible = t > 1.8;
     group.current.children.forEach((packet, i) => {
       const phase = (t * 0.32 + (i % PACKETS_PER_SIDE) / PACKETS_PER_SIDE) % 1;
       const along = i < PACKETS_PER_SIDE ? 1 - phase : phase;
@@ -529,13 +544,12 @@ function framing(width: number, height: number): Framing {
 function Rig({
   active,
   progress,
-  reducedMotion,
-}: Omit<StackSceneProps, "running" | "onReady" | "scheme">) {
+  quality,
+}: Pick<StackSceneProps, "active" | "progress" | "quality">) {
   const palette = usePalette();
   const group = useRef<THREE.Group>(null!);
   const pointer = useRef({ x: 0, fine: false });
   const fitted = useRef("");
-  const invalidate = useThree((s) => s.invalidate);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   const frame = framing(width, height);
@@ -548,10 +562,6 @@ function Rig({
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
-
-  // With reduced motion the canvas renders on demand, so ask for a frame
-  // whenever the highlighted layer changes.
-  useEffect(() => invalidate(), [active, invalidate]);
 
   useFrame(({ camera }, dt) => {
     const key = `${width}x${height}`;
@@ -574,10 +584,6 @@ function Rig({
       perspective.updateProjectionMatrix();
     }
 
-    if (reducedMotion) {
-      group.current.rotation.y = -0.2;
-      return;
-    }
     const { x, fine } = pointer.current;
     const sway = fine ? x * 0.14 : 0;
     const orbit = -0.3 + smoothstep(progress.current, 0.05, 1) * 0.9;
@@ -607,7 +613,7 @@ function Rig({
       />
       <Floor />
       <group ref={group}>
-        <Packets progress={progress} reducedMotion={reducedMotion} />
+        <Packets progress={progress} />
         {STACK_ORDER.map((id, index) => (
           <Plate
             key={id}
@@ -616,7 +622,7 @@ function Rig({
             active={active === id}
             dimmed={active !== null && active !== id}
             progress={progress}
-            reducedMotion={reducedMotion}
+            quality={quality}
           />
         ))}
       </group>
@@ -655,47 +661,85 @@ function Bloom() {
   return null;
 }
 
+/** Compiles every material's shaders before the first frame. compileAsync
+    lets the driver compile in parallel (KHR_parallel_shader_compile) while
+    the main thread stays free; a plain first render would compile them all
+    synchronously in one long task. */
+function Warmup({ onDone }: { onDone: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const done = useEffectEvent(onDone);
+
+  useEffect(() => {
+    let live = true;
+    gl.compileAsync(scene, camera).then(() => {
+      if (live) done();
+    });
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, camera]);
+
+  return null;
+}
+
 export default function StackScene({
   active,
   progress,
-  reducedMotion,
+  quality,
   running,
   scheme,
-  onReady,
+  onReadyChange,
+  onUnsupported,
 }: StackSceneProps) {
-  const bloom = useMemo(
-    () => window.matchMedia("(min-width: 768px)").matches,
-    [],
-  );
   // useScheme reports a change after the page has switched, so the computed
   // background is already the new scheme's.
   const palette = useMemo(
     () => ({ ...PALETTES[scheme], background: pageBackground() }),
     [scheme],
   );
+  // Frames wait until the current scheme's shaders are compiled. After a
+  // scheme change the canvas keeps showing its last frame meanwhile.
+  const [compiled, setCompiled] = useState<Scheme | null>(null);
+  const ready = compiled !== null;
+
+  useEffect(() => {
+    if (!ready) return;
+    onReadyChange(true);
+    return () => onReadyChange(false);
+  }, [ready, onReadyChange]);
 
   return (
     <Canvas
       flat
-      dpr={[1, 1.75]}
-      frameloop={running ? (reducedMotion ? "demand" : "always") : "never"}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      dpr={quality === "full" ? [1, 1.75] : [1, 1.5]}
+      frameloop={running && compiled === scheme ? "always" : "never"}
+      // The context is created here rather than by three.js, so a refused
+      // one is reported to the parent instead of rejecting inside R3F.
+      gl={async ({ canvas }) => {
+        const context = (canvas as HTMLCanvasElement).getContext(
+          "webgl2",
+          CONTEXT,
+        );
+        if (!context) {
+          onUnsupported();
+          return NO_RENDERER;
+        }
+        return new THREE.WebGLRenderer({ ...CONTEXT, canvas, context });
+      }}
       camera={{ fov: FOV, near: 0.5, far: 80 }}
       onCreated={({ gl }) => {
         // Shader checks only log driver warnings (ANGLE on Windows prints
         // harmless precision notes) and slow down compiling in production.
         gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
-        onReady();
       }}
     >
       {/* Rebuilt when the scheme changes; the intro does not replay. */}
       <PaletteContext.Provider key={scheme} value={palette}>
-        <Rig
-          active={active}
-          progress={progress}
-          reducedMotion={reducedMotion}
-        />
-        {bloom && scheme === "dark" && <Bloom />}
+        <Rig active={active} progress={progress} quality={quality} />
+        {quality === "full" && scheme === "dark" && <Bloom />}
+        <Warmup onDone={() => setCompiled(scheme)} />
       </PaletteContext.Provider>
     </Canvas>
   );

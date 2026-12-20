@@ -3,6 +3,10 @@
 // The interactive half of the hero: the section, its sticky full-screen 3D
 // scene and the scroll logic that drives it. HeroStory passes the text in as
 // children, so that markup is rendered on the server and adds no client code.
+//
+// The SVG drawing of the stack paints with the page. The WebGL scene loads
+// only on devices that run it well, once the page is idle, and fades in over
+// the drawing when its first frame is ready.
 
 import dynamic from "next/dynamic";
 import {
@@ -15,7 +19,7 @@ import {
 } from "react";
 import type { LayerId } from "@/content/layers";
 import { useOnScreen } from "@/lib/use-on-screen";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useSceneTier } from "@/lib/use-scene-tier";
 import { useScheme } from "@/lib/use-scheme";
 import { useScrollProgress } from "@/lib/use-scroll-progress";
 import { cn } from "@/lib/utils";
@@ -23,9 +27,10 @@ import { StackDiagram } from "./StackDiagram";
 
 const StackScene = dynamic(() => import("./StackScene"), { ssr: false });
 
-/** Without WebGL the canvas throws; the SVG drawing takes its place. */
+/** If the scene throws while rendering, it renders nothing and the drawing
+    below it stays in view. */
 class SceneBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode },
+  { children: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -33,7 +38,7 @@ class SceneBoundary extends Component<
     return { failed: true };
   }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -69,8 +74,11 @@ export function HeroStage({ children }: { children: ReactNode }) {
   const onScreen = useOnScreen(section);
   const progress = useScrollProgress(section);
   const active = useActiveLayer(section);
-  const reducedMotion = useReducedMotion();
+  const [unsupported, setUnsupported] = useState(false);
+  const tier = useSceneTier();
   const scheme = useScheme();
+  const quality = unsupported || tier === "static" ? null : tier;
+  const sceneShown = quality !== null && ready;
 
   return (
     <section
@@ -85,34 +93,33 @@ export function HeroStage({ children }: { children: ReactNode }) {
           aria-label="Model 3D aplikacji złożonej z czterech warstw: ruch i 3D, interfejs, API i dane. Przy przewijaniu warstwy rozsuwają się, a opisywana warstwa się podświetla."
           className="absolute inset-0"
         >
-          <div
-            aria-hidden
+          <StackDiagram
+            active={active ? [active] : undefined}
             className={cn(
-              "absolute top-[10%] left-1/2 aspect-square w-[min(80vw,42svh)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(61_85_255/0.28),transparent)] transition-opacity duration-700 lg:top-1/2 lg:left-[71%] lg:w-[min(48vw,80svh)] lg:-translate-y-1/2",
-              ready && "opacity-0",
+              "absolute top-[10%] left-1/2 h-[40svh] w-auto -translate-x-1/2 transition-opacity duration-700 motion-reduce:transition-none lg:top-1/2 lg:left-[71%] lg:h-[78svh] lg:-translate-y-1/2",
+              sceneShown && "opacity-0",
             )}
           />
-          <SceneBoundary
-            fallback={
-              <StackDiagram className="absolute top-[10%] left-1/2 h-[40svh] w-auto -translate-x-1/2 lg:top-1/2 lg:left-[71%] lg:h-[78svh] lg:-translate-y-1/2" />
-            }
-          >
-            <div
-              className={cn(
-                "absolute inset-0 opacity-0 transition-opacity duration-700",
-                ready && "opacity-100",
-              )}
-            >
-              <StackScene
-                active={active}
-                progress={progress}
-                reducedMotion={reducedMotion}
-                running={onScreen}
-                scheme={scheme}
-                onReady={() => setReady(true)}
-              />
-            </div>
-          </SceneBoundary>
+          {quality && (
+            <SceneBoundary>
+              <div
+                className={cn(
+                  "absolute inset-0 opacity-0 transition-opacity duration-700",
+                  sceneShown && "opacity-100",
+                )}
+              >
+                <StackScene
+                  active={active}
+                  progress={progress}
+                  quality={quality}
+                  running={onScreen}
+                  scheme={scheme}
+                  onReadyChange={setReady}
+                  onUnsupported={() => setUnsupported(true)}
+                />
+              </div>
+            </SceneBoundary>
+          )}
         </div>
         {/* Fades the scene out at the bottom, so the story ends softly. */}
         <div
