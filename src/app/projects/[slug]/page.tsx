@@ -3,11 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { projectLayers } from "@/components/ProjectCard";
 import { LayerSwatch } from "@/components/stack/LayerSwatch";
 import { StackDiagram } from "@/components/stack/StackDiagram";
 import { BackLink, Button, Container } from "@/components/ui";
-import { getProject, projects } from "@/content/projects";
+import { getProject, projectLayers, projects } from "@/content/projects";
 
 type Props = { params: Promise<{ slug: string }> };
 

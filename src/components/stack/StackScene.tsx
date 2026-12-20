@@ -55,9 +55,12 @@ function glow(color: string, strength: number) {
 
 /** Everything in the scene that differs between the color schemes. In the
     dark one, colors scaled above white make the bloom pass glow; the light
-    one has no bloom, so its strengths stay at 1. */
+    one has no bloom, so its strengths stay at 1. The plates take their colors
+    from layers.ts; these are the scene's own details. */
 type Palette = {
   scheme: Scheme;
+  /** The page's background, so the canvas meets the gradients over it
+      without a seam. Read from the page's CSS, not kept here. */
   background: string;
   grid: [center: string, lines: string];
   floor: { color: string; clear: string; blending: THREE.Blending };
@@ -77,10 +80,9 @@ type Palette = {
   wire: string;
 };
 
-const PALETTES: Record<Scheme, Palette> = {
+const PALETTES: Record<Scheme, Omit<Palette, "background">> = {
   dark: {
     scheme: "dark",
-    background: "#070b1f",
     grid: ["#28347e", "#151d4a"],
     floor: {
       color: "rgba(61, 85, 255, 0.32)",
@@ -104,7 +106,6 @@ const PALETTES: Record<Scheme, Palette> = {
   },
   light: {
     scheme: "light",
-    background: "#f3f5fa",
     grid: ["#c3cadf", "#dde2ee"],
     floor: {
       color: "rgba(12, 18, 48, 0.12)",
@@ -128,7 +129,14 @@ const PALETTES: Record<Scheme, Palette> = {
   },
 };
 
-const PaletteContext = createContext(PALETTES.dark);
+/** The background-color the page renders in now, as the body's computed
+    style resolves the background token for the current scheme. */
+function pageBackground() {
+  return getComputedStyle(document.body).backgroundColor;
+}
+
+// Always provided by StackScene; the default is never read.
+const PaletteContext = createContext<Palette>(null!);
 const usePalette = () => useContext(PaletteContext);
 
 /** When the intro started, in seconds on the page clock. It plays once per
@@ -659,6 +667,12 @@ export default function StackScene({
     () => window.matchMedia("(min-width: 768px)").matches,
     [],
   );
+  // useScheme reports a change after the page has switched, so the computed
+  // background is already the new scheme's.
+  const palette = useMemo(
+    () => ({ ...PALETTES[scheme], background: pageBackground() }),
+    [scheme],
+  );
 
   return (
     <Canvas
@@ -675,7 +689,7 @@ export default function StackScene({
       }}
     >
       {/* Rebuilt when the scheme changes; the intro does not replay. */}
-      <PaletteContext.Provider key={scheme} value={PALETTES[scheme]}>
+      <PaletteContext.Provider key={scheme} value={palette}>
         <Rig
           active={active}
           progress={progress}

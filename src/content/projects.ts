@@ -1,4 +1,4 @@
-import type { LayerId } from "./layers";
+import { layers, type LayerId } from "./layers";
 
 export type Project = {
   slug: string;
@@ -297,3 +297,16 @@ export const projects: Project[] = [
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
 }
+
+/** The layers a project's stack covers, top to bottom. */
+export function projectLayers(project: Project) {
+  return layers.filter((layer) => project.stack[layer.id]?.length);
+}
+
+/** The projects that use each layer, in the order of the project list. */
+export const projectsByLayer = Object.fromEntries(
+  layers.map((layer) => [
+    layer.id,
+    projects.filter((project) => project.stack[layer.id]?.length),
+  ]),
+) as Record<LayerId, Project[]>;

@@ -1,12 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { layers } from "@/content/layers";
-import type { Project } from "@/content/projects";
+import { projectLayers, type Project } from "@/content/projects";
 import { StackDiagram } from "@/components/stack/StackDiagram";
-
-export function projectLayers(project: Project) {
-  return layers.filter((layer) => project.stack[layer.id]?.length);
-}
 
 export function ProjectCard({ project }: { project: Project }) {
   const covered = projectLayers(project);
