@@ -365,7 +365,7 @@
   }
 }
 
-/* Snow on the filled buttons. With motion allowed, the snow on top is the
+/* Snow on the filled buttons and on tiles. With motion allowed, the snow on top is the
    SnowPile canvas: it builds up where flakes land and spills over the edges
    (src/lib/snow-pile.ts). With reduced motion, a still cap is drawn here
    instead (::before). Icicles (::after) form under the bottom edge either
@@ -375,12 +375,26 @@
     rotate: 0deg;
   }
 
+  /* A tile is far wider than a button: longer icicles, set further in from
+     the larger corners, and a gentler shake, as a big panel tilting by
+     degrees reads as a glitch. */
+  .snow-tile {
+    /* White snow vanishes on a white tile; tiles wear the snow color of the
+       falling flakes, which is white only in the dark scheme. */
+    --color-snowcap: var(--color-snow);
+    --icicle-length: 1.5rem;
+    --icicle-inset: 2.5rem;
+    --shake: 0.25;
+  }
+
   /* Placement is set on the element (SnowPile.tsx); this only decides when
      it shows. */
   .snow-pile {
     display: none;
-    /* The canvas reads the flake color from here. */
+    /* The canvas reads the flake color from `color` and the cap color from
+       `fill`, both resolved by the browser. */
     color: var(--color-snow);
+    fill: var(--color-snowcap);
 
     :root[data-snow="on"] & {
       @media (prefers-reduced-motion: no-preference) {
@@ -439,8 +453,8 @@
        With motion allowed they form slowly, after the snow has settled. */
     &::after {
       top: 100%;
-      inset-inline: 1.25rem;
-      height: 0.75rem;
+      inset-inline: var(--icicle-inset, 1.25rem);
+      height: var(--icicle-length, 0.75rem);
       transform-origin: top;
       /* Ice, not snow: translucent, with a bright frozen rim at the root
          that thins out to an almost clear tip, and the page behind slightly
@@ -476,7 +490,8 @@
       }
     }
 
-    &:is(:hover, :focus-visible) {
+    /* A tile is focused through the link inside it. */
+    &:is(:hover, :focus-visible, :has(:focus-visible)) {
       &::before,
       &::after {
         animation: none;
@@ -511,15 +526,15 @@
 
 @keyframes snow-shake {
   20% {
-    rotate: -3deg;
+    rotate: calc(-3deg * var(--shake, 1));
   }
   40% {
-    rotate: 2.5deg;
+    rotate: calc(2.5deg * var(--shake, 1));
   }
   60% {
-    rotate: -1.5deg;
+    rotate: calc(-1.5deg * var(--shake, 1));
   }
   80% {
-    rotate: 1deg;
+    rotate: calc(1deg * var(--shake, 1));
   }
 }

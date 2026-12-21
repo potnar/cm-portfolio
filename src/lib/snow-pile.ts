@@ -1,4 +1,4 @@
-// Snow piling up on a button. The snow on top is a height map with one column
+// Snow piling up on a button or a tile. The snow on top is a height map with one column
 // per CSS pixel: each flake that lands adds a small mound where it touches
 // down, snow steeper than it can hold slides to the sides, snow that reaches
 // an edge falls off in clumps, and a pile grown too high breaks and slides
@@ -18,7 +18,7 @@ const EDGE_HOLD = 2.5; // how high snow sits on an edge before it falls off
 const MAX_HEIGHT = 12; // a pile higher than this breaks
 const GRAVITY = 900; // px/s²
 const CLUMP_AREA = 3; // px² of snow per falling clump
-const CORNER = 5; // the rounded corners hold no snow
+const CORNER_SHARE = 0.4; // share of the corner radius that holds no snow
 
 type Flake = {
   x: number;
@@ -51,8 +51,12 @@ class Pile {
   spill = [0, 0];
   nextFlake = between(0.2, 0.6);
   time = 0;
+  corner = 5;
+  /** Open sky above the element: flakes start falling here. */
+  sky: number = ROOM.above;
 
-  resize(width: number, height: number) {
+  resize(width: number, height: number, radius: number) {
+    this.corner = Math.round(radius * CORNER_SHARE);
     const columns = Math.max(0, Math.floor(width));
     if (columns !== this.heights.length) {
       const old = this.heights;
@@ -65,11 +69,11 @@ class Pile {
   }
 
   get first() {
-    return CORNER;
+    return this.corner;
   }
 
   get last() {
-    return this.heights.length - 1 - CORNER;
+    return this.heights.length - 1 - this.corner;
   }
 
   /** Everything on top is thrown off. */
@@ -107,7 +111,7 @@ class Pile {
     this.nextFlake = between(0.4, 1.6) / Math.max(rate, 0.1);
     this.flakes.push({
       x: between(-ROOM.side * 0.5, this.width + ROOM.side * 0.5),
-      y: -ROOM.above,
+      y: -this.sky,
       speed: between(FALL_SPEED[0], FALL_SPEED[1]),
       size: between(1.8, 3),
       sway: between(3, 9),
@@ -251,7 +255,7 @@ class Pile {
     const { first, last } = this;
     const bottom = this.height + ROOM.below;
     const fade = (y: number) =>
-      Math.max(0, Math.min(1, (y + ROOM.above) / 24, (bottom - y) / 24));
+      Math.max(0, Math.min(1, (y + this.sky) / 12, (bottom - y) / 24));
 
     context.fillStyle = colors.snow;
     for (const flake of this.flakes) {
@@ -318,15 +322,32 @@ class Pile {
 
 type Colors = { snow: string; cap: string };
 
+/** How far above `element` flakes can fall from. Another snowy element
+    above it, like a tile in the row above, is a roof: its flakes would
+    otherwise be drawn over that element's content, so they start below it,
+    as if they had fallen behind it. */
+function openSky(element: HTMLElement) {
+  const own = element.getBoundingClientRect();
+  let sky: number = ROOM.above;
+  for (const other of document.querySelectorAll(".snow-cap")) {
+    if (other === element) continue;
+    const rect = other.getBoundingClientRect();
+    const overlaps = rect.left < own.right && rect.right > own.left;
+    if (overlaps && rect.bottom <= own.top + 1)
+      sky = Math.min(sky, own.top - rect.bottom);
+  }
+  return Math.max(0, sky);
+}
+
 function readColors(canvas: HTMLCanvasElement): Colors {
   const style = getComputedStyle(canvas);
   return {
     snow: style.color,
-    cap: style.getPropertyValue("--color-snowcap").trim() || "#ffffff",
+    cap: style.fill,
   };
 }
 
-/** Runs the pile on `canvas`, which must be a child of the button it sits on,
+/** Runs the pile on `canvas`, which must be a child of the button or tile it sits on,
     until the signal aborts. It only animates while snow is on, motion is
     allowed, the button is on screen and the tab is visible. */
 export function animateSnowPile(
@@ -362,7 +383,12 @@ export function animateSnowPile(
       ROOM.side * scale,
       ROOM.above * scale,
     );
-    pile.resize(width, height);
+    pile.resize(
+      width,
+      height,
+      parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0,
+    );
+    pile.sky = openSky(button);
   };
 
   const render = () => {
@@ -429,7 +455,8 @@ export function animateSnowPile(
   button.addEventListener(
     "focusin",
     () => {
-      if (button.matches(":focus-visible")) shake();
+      // A tile is focused through the link inside it.
+      if (button.matches(":focus-visible, :has(:focus-visible)")) shake();
     },
     listen,
   );
