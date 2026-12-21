@@ -48,6 +48,9 @@
      filled buttons sit on cobalt or white, so they are white in both. */
   --color-snow: light-dark(var(--light-snow), var(--dark-snow));
   --color-snowcap: #ffffff;
+  /* Icicles: translucent ice, clearer from the root to the tip. */
+  --color-ice: light-dark(var(--light-ice), var(--dark-ice));
+  --color-ice-tip: light-dark(var(--light-ice-tip), var(--dark-ice-tip));
 
   /* Band: the cobalt contact section at the end of every page */
   --color-band: #2b44ff;
@@ -126,6 +129,8 @@
   --light-primary-bright: #2b44ff;
   --light-primary-soft: #e3e8ff;
   --light-snow: #aab6e6;
+  --light-ice: rgb(104 132 212 / 0.75);
+  --light-ice-tip: rgb(104 132 212 / 0.06);
 
   --dark-background: #070b1f;
   --dark-surface: #0e1430;
@@ -140,6 +145,8 @@
   --dark-primary-bright: #8a9bff;
   --dark-primary-soft: #121b4f;
   --dark-snow: #ffffff;
+  --dark-ice: rgb(214 228 255 / 0.55);
+  --dark-ice-tip: rgb(190 210 255 / 0.04);
 }
 
 /* Follow the system by default; the theme toggle pins a scheme by setting the
@@ -435,7 +442,15 @@
       inset-inline: 1.25rem;
       height: 0.75rem;
       transform-origin: top;
-      background-color: var(--color-snow);
+      /* Ice, not snow: translucent, with a bright frozen rim at the root
+         that thins out to an almost clear tip, and the page behind slightly
+         blurred and brightened as if seen through it. */
+      background: linear-gradient(
+        var(--color-ice),
+        var(--color-ice) 20%,
+        var(--color-ice-tip)
+      );
+      backdrop-filter: blur(1.5px) brightness(1.15);
       clip-path: polygon(
         0 0,
         4% 0,
