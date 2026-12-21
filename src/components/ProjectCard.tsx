@@ -2,13 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { projectLayers, type Project } from "@/content/projects";
 import { StackDiagram } from "@/components/stack/StackDiagram";
+import { Snowy } from "@/components/ui";
 
+/** The card does not clip its overflow, so its winter snow can sit on top
+    and its icicles hang below (see `Snowy`); the cover clips itself. */
 export function ProjectCard({ project }: { project: Project }) {
   const covered = projectLayers(project);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface outline-offset-4 transition-colors hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary-bright">
-      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-primary-soft">
+    <Snowy
+      as="article"
+      className="group flex flex-col rounded-lg border border-border bg-surface outline-offset-4 transition-colors hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary-bright"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)] border-b border-border bg-primary-soft">
         {project.cover ? (
           <Image
             src={project.cover.src}
@@ -45,6 +51,6 @@ export function ProjectCard({ project }: { project: Project }) {
           <p className="text-meta">{project.cardTech.join(", ")}</p>
         </div>
       </div>
-    </article>
+    </Snowy>
   );
 }

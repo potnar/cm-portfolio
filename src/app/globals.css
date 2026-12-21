@@ -48,6 +48,9 @@
      filled buttons sit on cobalt or white, so they are white in both. */
   --color-snow: light-dark(var(--light-snow), var(--dark-snow));
   --color-snowcap: #ffffff;
+  /* Icicles: translucent ice, clearer from the root to the tip. */
+  --color-ice: light-dark(var(--light-ice), var(--dark-ice));
+  --color-ice-tip: light-dark(var(--light-ice-tip), var(--dark-ice-tip));
 
   /* Band: the cobalt contact section at the end of every page */
   --color-band: #2b44ff;
@@ -126,6 +129,8 @@
   --light-primary-bright: #2b44ff;
   --light-primary-soft: #e3e8ff;
   --light-snow: #aab6e6;
+  --light-ice: rgb(104 132 212 / 0.75);
+  --light-ice-tip: rgb(104 132 212 / 0.06);
 
   --dark-background: #070b1f;
   --dark-surface: #0e1430;
@@ -140,6 +145,8 @@
   --dark-primary-bright: #8a9bff;
   --dark-primary-soft: #121b4f;
   --dark-snow: #ffffff;
+  --dark-ice: rgb(214 228 255 / 0.55);
+  --dark-ice-tip: rgb(190 210 255 / 0.04);
 }
 
 /* Follow the system by default; the theme toggle pins a scheme by setting the
@@ -358,7 +365,7 @@
   }
 }
 
-/* Snow on the filled buttons. With motion allowed, the snow on top is the
+/* Snow on the filled buttons and on tiles. With motion allowed, the snow on top is the
    SnowPile canvas: it builds up where flakes land and spills over the edges
    (src/lib/snow-pile.ts). With reduced motion, a still cap is drawn here
    instead (::before). Icicles (::after) form under the bottom edge either
@@ -368,12 +375,26 @@
     rotate: 0deg;
   }
 
+  /* A tile is far wider than a button: longer icicles, set further in from
+     the larger corners, and a gentler shake, as a big panel tilting by
+     degrees reads as a glitch. */
+  .snow-tile {
+    /* White snow vanishes on a white tile; tiles wear the snow color of the
+       falling flakes, which is white only in the dark scheme. */
+    --color-snowcap: var(--color-snow);
+    --icicle-length: 1.5rem;
+    --icicle-inset: 2.5rem;
+    --shake: 0.25;
+  }
+
   /* Placement is set on the element (SnowPile.tsx); this only decides when
      it shows. */
   .snow-pile {
     display: none;
-    /* The canvas reads the flake color from here. */
+    /* The canvas reads the flake color from `color` and the cap color from
+       `fill`, both resolved by the browser. */
     color: var(--color-snow);
+    fill: var(--color-snowcap);
 
     :root[data-snow="on"] & {
       @media (prefers-reduced-motion: no-preference) {
@@ -432,10 +453,18 @@
        With motion allowed they form slowly, after the snow has settled. */
     &::after {
       top: 100%;
-      inset-inline: 1.25rem;
-      height: 0.75rem;
+      inset-inline: var(--icicle-inset, 1.25rem);
+      height: var(--icicle-length, 0.75rem);
       transform-origin: top;
-      background-color: var(--color-snow);
+      /* Ice, not snow: translucent, with a bright frozen rim at the root
+         that thins out to an almost clear tip, and the page behind slightly
+         blurred and brightened as if seen through it. */
+      background: linear-gradient(
+        var(--color-ice),
+        var(--color-ice) 20%,
+        var(--color-ice-tip)
+      );
+      backdrop-filter: blur(1.5px) brightness(1.15);
       clip-path: polygon(
         0 0,
         4% 0,
@@ -461,7 +490,8 @@
       }
     }
 
-    &:is(:hover, :focus-visible) {
+    /* A tile is focused through the link inside it. */
+    &:is(:hover, :focus-visible, :has(:focus-visible)) {
       &::before,
       &::after {
         animation: none;
@@ -496,15 +526,15 @@
 
 @keyframes snow-shake {
   20% {
-    rotate: -3deg;
+    rotate: calc(-3deg * var(--shake, 1));
   }
   40% {
-    rotate: 2.5deg;
+    rotate: calc(2.5deg * var(--shake, 1));
   }
   60% {
-    rotate: -1.5deg;
+    rotate: calc(-1.5deg * var(--shake, 1));
   }
   80% {
-    rotate: 1deg;
+    rotate: calc(1deg * var(--shake, 1));
   }
 }
