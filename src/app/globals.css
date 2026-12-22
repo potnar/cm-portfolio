@@ -29,7 +29,9 @@
     var(--light-border-strong),
     var(--dark-border-strong)
   );
-  /* primary fills buttons; primary-bright is the accent for text and lines. */
+  /* primary fills buttons, with on-primary text; primary-bright is the
+     accent for text and links; line draws routes, bars and markers; second
+     is the warm counterpart in charts. */
   --color-primary: light-dark(var(--light-primary), var(--dark-primary));
   --color-primary-hover: light-dark(
     var(--light-primary-hover),
@@ -43,20 +45,23 @@
     var(--light-primary-soft),
     var(--dark-primary-soft)
   );
+  --color-on-primary: #1e1a38;
+  --color-line: light-dark(var(--light-line), var(--dark-line));
+  --color-second: light-dark(var(--light-second), var(--dark-second));
 
   /* Winter: falling flakes and icicles follow the scheme; the caps on the
-     filled buttons sit on cobalt or white, so they are white in both. */
+     filled buttons sit on pastel or ink fills, so they are white in both. */
   --color-snow: light-dark(var(--light-snow), var(--dark-snow));
   --color-snowcap: #ffffff;
   /* Icicles: translucent ice, clearer from the root to the tip. */
   --color-ice: light-dark(var(--light-ice), var(--dark-ice));
   --color-ice-tip: light-dark(var(--light-ice-tip), var(--dark-ice-tip));
 
-  /* Band: the cobalt contact section at the end of every page */
-  --color-band: #2b44ff;
-  --color-band-foreground: #ffffff;
-  --color-band-muted: #e3e8ff;
-  --color-band-border: #5468ff;
+  /* Band: the lavender contact section at the end of every page */
+  --color-band: #d9d1f8;
+  --color-band-foreground: #1e1a38;
+  --color-band-muted: #3f3a63;
+  --color-band-border: #b9aee8;
 
   /* Type: text-{name} sets size, line height, tracking and weight together.
      Body copy stays on the default scale (text-sm to text-2xl). */
@@ -113,40 +118,45 @@
   --container-narrow: 48rem;
 }
 
-/* Raw palettes. Light: cool paper ground, deep ink text. Dark: near-black
-   navy ground, white text. Both share the cobalt brand. */
+/* Raw palettes, pastel lavender. Light: lilac paper ground, deep ink text.
+   Dark: deep violet ground, lilac-white text. Both fill buttons with the same
+   pastel lavender, so button text is ink in both. */
 :root {
-  --light-background: #f3f5fa;
-  --light-surface: #ffffff;
-  --light-surface-raised: #e9ecf5;
-  --light-foreground: #0c1230;
-  --light-muted: #48516f;
-  --light-subtle: #5d6584;
-  --light-border: #d6dbe8;
-  --light-border-strong: #b5bdd3;
-  --light-primary: #2b44ff;
-  --light-primary-hover: #1f35e0;
-  --light-primary-bright: #2b44ff;
-  --light-primary-soft: #e3e8ff;
-  --light-snow: #aab6e6;
-  --light-ice: rgb(104 132 212 / 0.75);
-  --light-ice-tip: rgb(104 132 212 / 0.06);
+  --light-background: #f3f1fb;
+  --light-surface: #fbfaff;
+  --light-surface-raised: #ebe7f8;
+  --light-foreground: #1e1a38;
+  --light-muted: #4c476b;
+  --light-subtle: #5c577c;
+  --light-border: #dfdaf0;
+  --light-border-strong: #c9c2e6;
+  --light-primary: #cdc4f5;
+  --light-primary-hover: #bfb4f0;
+  --light-primary-bright: #4b3aa6;
+  --light-primary-soft: #ebe6fc;
+  --light-line: #8f80e0;
+  --light-second: #f5cdbd;
+  --light-snow: #b4a9e6;
+  --light-ice: rgb(143 128 224 / 0.6);
+  --light-ice-tip: rgb(143 128 224 / 0.06);
 
-  --dark-background: #070b1f;
-  --dark-surface: #0e1430;
-  --dark-surface-raised: #141b3d;
-  --dark-foreground: #ffffff;
-  --dark-muted: #a9b2d6;
-  --dark-subtle: #7f89b5;
-  --dark-border: #1f2750;
-  --dark-border-strong: #2e3866;
-  --dark-primary: #3d55ff;
-  --dark-primary-hover: #5068ff;
-  --dark-primary-bright: #8a9bff;
-  --dark-primary-soft: #121b4f;
+  --dark-background: #15132b;
+  --dark-surface: #1d1a3a;
+  --dark-surface-raised: #252148;
+  --dark-foreground: #f3f1fb;
+  --dark-muted: #bdb7de;
+  --dark-subtle: #a19bc8;
+  --dark-border: #2e2a55;
+  --dark-border-strong: #413c70;
+  --dark-primary: #cdc4f5;
+  --dark-primary-hover: #ddd6fa;
+  --dark-primary-bright: #b9adf5;
+  --dark-primary-soft: #26214d;
+  --dark-line: #9d8ff0;
+  --dark-second: #f1bfa9;
   --dark-snow: #ffffff;
-  --dark-ice: rgb(214 228 255 / 0.55);
-  --dark-ice-tip: rgb(190 210 255 / 0.04);
+  --dark-ice: rgb(214 208 255 / 0.5);
+  --dark-ice-tip: rgb(200 190 255 / 0.04);
 }
 
 /* Follow the system by default; the theme toggle pins a scheme by setting the
@@ -180,24 +190,6 @@
 /* winter: styles apply from December to February, when the head script sets
    <html data-snow> (see src/lib/snow.ts). */
 @custom-variant winter (&:where(:root[data-snow] *));
-
-/* Themed colors for inline SVG and swatches: the element sets a light and a
-   dark value in custom properties, and light-dark() picks one. */
-@utility fill-scheme {
-  fill: light-dark(var(--light), var(--dark));
-}
-
-@utility stroke-scheme {
-  stroke: light-dark(var(--stroke-light), var(--stroke-dark));
-}
-
-@utility bg-scheme {
-  background-color: light-dark(var(--light), var(--dark));
-}
-
-@utility outline-scheme {
-  box-shadow: inset 0 0 0 1.5px light-dark(var(--ring-light), var(--ring-dark));
-}
 
 /* The largest type styles and the gutter step up at wider breakpoints. */
 :root {
@@ -237,7 +229,7 @@
 
   ::selection {
     background-color: var(--color-primary);
-    color: #ffffff;
+    color: var(--color-on-primary);
   }
 
   :focus-visible {
@@ -272,6 +264,76 @@
       border-color: transparent;
       backdrop-filter: blur(0);
     }
+  }
+}
+
+/* The home page reads as a route: on wide screens each chapter's rail is a
+   winding path (`ChapterRoute`). As the chapter scrolls by, a runner dot
+   travels along it and the path fills in behind it. The range runs from the
+   chapter's top reaching the middle of the screen to its bottom leaving it,
+   so the dot stays level with the middle, beside the sticky chapter name.
+   Decorative, so without scroll-driven animations (or with reduced motion)
+   the dot waits at the start and the path stays drawn. */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter {
+      view-timeline: --chapter block;
+    }
+
+    .chapter-route-line {
+      stroke-dasharray: 1;
+      animation: chapter-route-draw linear both;
+      animation-timeline: --chapter;
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+
+    .chapter-route-dot {
+      animation: chapter-route-run linear both;
+      animation-timeline: --chapter;
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+
+    /* The chapter name rides beside the dot, only while the dot moves. */
+    @media (width >= 64rem) {
+      .chapter-route-label {
+        position: sticky;
+        top: calc(50vh - 0.875rem);
+      }
+    }
+  }
+}
+
+.chapter-route-dot {
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+}
+
+@keyframes chapter-route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chapter-route-run {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* The hero's drawn route, until the 3D scene takes over. */
+@media (prefers-reduced-motion: no-preference) {
+  .route-draw {
+    stroke-dasharray: 1;
+    animation: route-draw 2.6s cubic-bezier(0.65, 0, 0.25, 1) both;
+  }
+}
+
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 
@@ -492,9 +554,10 @@
 
     /* A tile is focused through the link inside it. */
     &:is(:hover, :focus-visible, :has(:focus-visible)) {
+      /* The icicles keep growing as they were: only what has formed falls
+         off, and src/lib/snow-pile.ts restarts their growth afterwards. */
       &::before,
       &::after {
-        animation: none;
         opacity: 0;
         transition:
           opacity 0.45s ease-in 0.1s,

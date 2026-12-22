@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Projektuję i buduję aplikacje webowe w React, Next.js i TypeScript, od interfejsu i animacji 3D po API i bazę danych.",
+    "Frontend developer designing web architecture in React, Next.js and TypeScript that teams can grow for years and users get in a fraction of a second.",
 };
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     // The snow script sets data-snow on <html> before React hydrates it.
-    <html lang="pl" className={schibsted.variable} suppressHydrationWarning>
+    <html lang="en" className={schibsted.variable} suppressHydrationWarning>
       <head>
         {/* The inline script may change content to a stored choice before the
             first paint; React must not undo that. */}

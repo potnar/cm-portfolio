@@ -15,11 +15,11 @@ export function ThemeToggle() {
     >
       <span className="contents dark:hidden">
         <Sun aria-hidden className="size-5" />
-        <span className="sr-only">Włącz ciemny motyw</span>
+        <span className="sr-only">Switch to the dark theme</span>
       </span>
       <span className="hidden dark:contents">
         <Moon aria-hidden className="size-5" />
-        <span className="sr-only">Włącz jasny motyw</span>
+        <span className="sr-only">Switch to the light theme</span>
       </span>
     </button>
   );

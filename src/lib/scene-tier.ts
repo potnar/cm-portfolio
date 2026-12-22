@@ -1,8 +1,8 @@
 // How much 3D the visitor's device should get. The hero shows its SVG drawing
 // first and starts WebGL only where it can run smoothly. Browser only.
 
-/** full: the whole scene, with bloom in the dark scheme. lite: a cheaper
-    scene for phones and modest hardware. static: the SVG drawing only. */
+/** full: the whole scene. lite: a coarser terrain, fewer flakes and a lower
+    pixel ratio for phones and modest hardware. static: the SVG drawing only. */
 export type SceneTier = "full" | "lite" | "static";
 
 /** Hints that not every browser exposes: Chromium has both, Safari neither. */

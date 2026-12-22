@@ -5,9 +5,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button, Container } from "@/components/ui";
 
 const nav = [
-  { label: "O mnie", href: "/#o-mnie" },
-  { label: "Projekty", href: "/#projekty" },
-  { label: "Kontakt", href: "/#kontakt" },
+  { label: "How I work", href: "/#how-i-work" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Career", href: "/#career" },
+  { label: "Off the clock", href: "/#off-the-clock" },
 ];
 
 export function SiteHeader() {
@@ -20,15 +21,15 @@ export function SiteHeader() {
           </span>
           <span className="block text-sm text-muted">{site.role}</span>
         </Link>
-        <nav aria-label="Główna" className="hidden md:block">
-          {/* Tighter at md, where the nav shares the row with both toggles
-              and the contact button. */}
-          <ul className="flex items-center gap-5 lg:gap-9">
+        {/* From lg only: below that the English labels wrap beside both
+            toggles and the contact button, and the page reads top to bottom. */}
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-6 xl:gap-9">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="font-medium text-muted transition-colors hover:text-foreground"
+                  className="font-medium whitespace-nowrap text-muted transition-colors hover:text-foreground"
                 >
                   {item.label}
                 </Link>
@@ -42,11 +43,10 @@ export function SiteHeader() {
           {/* On phones the hero and the footer carry this action. */}
           <Button
             href={`mailto:${site.email}`}
-            variant="outline"
             size="sm"
             className="hidden sm:inline-flex"
           >
-            Napisz do mnie
+            Get in touch
           </Button>
         </div>
       </Container>

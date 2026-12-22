@@ -1,9 +1,9 @@
-// Snow piling up on a button or a tile. The snow on top is a height map with one column
-// per CSS pixel: each flake that lands adds a small mound where it touches
-// down, snow steeper than it can hold slides to the sides, snow that reaches
-// an edge falls off in clumps, and a pile grown too high breaks and slides
-// away. The canvas is a child of the button, so it scrolls, shakes and
-// rotates with it for free. Browser only.
+// Snow piling up on a button or a tile. The snow on top is a height map with
+// one column per CSS pixel: each flake that lands adds a small mound where it
+// touches down, snow steeper than it can hold slides to the sides, snow that
+// reaches an edge falls off in clumps, and a pile grown too high breaks and
+// slides away. The canvas is a child of the element, so it scrolls, shakes
+// and rotates with it for free. Browser only.
 
 import { subscribeScheme } from "./color-scheme";
 
@@ -426,6 +426,18 @@ export function animateSnowPile(
     pile.shake();
   };
 
+  // The icicles (a CSS animation on ::after) fell off with the snow, so once
+  // the element is let go they grow again from nothing.
+  const regrowIcicles = () => {
+    if (button.matches(":hover, :focus-visible, :has(:focus-visible)")) return;
+    for (const animation of button.getAnimations({ subtree: true }))
+      if (
+        animation instanceof CSSAnimation &&
+        animation.animationName === "snow-icicles-build"
+      )
+        animation.currentTime = 0;
+  };
+
   resize();
   const resizer = new ResizeObserver(() => {
     resize();
@@ -452,6 +464,8 @@ export function animateSnowPile(
   motion.addEventListener("change", update, { signal });
   document.addEventListener("visibilitychange", update, { signal });
   button.addEventListener("pointerenter", shake, listen);
+  button.addEventListener("pointerleave", regrowIcicles, listen);
+  button.addEventListener("focusout", () => setTimeout(regrowIcicles), listen);
   button.addEventListener(
     "focusin",
     () => {

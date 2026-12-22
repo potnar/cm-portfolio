@@ -14,10 +14,10 @@ Reads the prerendered HTML of the production build and reports what search engin
 2. Run the audit from the repository root:
 
    ```bash
-   node "${CLAUDE_SKILL_DIR}/scripts/audit.mjs" --lang pl
+   node "${CLAUDE_SKILL_DIR}/scripts/audit.mjs" --lang en
    ```
 
-   - `--lang pl` reports a finding when `<html lang>` is not Polish, the language of the site copy.
+   - `--lang en` reports a finding when `<html lang>` is not English, the language of the site copy.
    - `--js-budget 200` sets the gzip kB of JavaScript per route above which a finding is reported.
    - `--dir <path>` audits a build in another directory, for a before/after comparison.
    - `--json` prints the full result for further processing.

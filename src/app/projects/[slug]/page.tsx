@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { LayerSwatch } from "@/components/stack/LayerSwatch";
-import { StackDiagram } from "@/components/stack/StackDiagram";
 import { BackLink, Button, Container, Snowy } from "@/components/ui";
 import { getProject, projectLayers, projects } from "@/content/projects";
 
@@ -65,24 +63,14 @@ export default async function ProjectPage({ params }: Props) {
             aria-labelledby="stack-title"
             className="rounded-lg border border-border bg-surface p-6"
           >
-            <div className="flex items-start justify-between gap-6">
-              <h2 id="stack-title" className="text-heading-sm">
-                Warstwy i technologie
-              </h2>
-              <StackDiagram
-                variant="glyph"
-                active={covered.map((layer) => layer.id)}
-                className="h-16 w-auto shrink-0"
-              />
-            </div>
+            <h2 id="stack-title" className="text-heading-sm">
+              Stack by layer
+            </h2>
             <dl className="mt-3 divide-y divide-border">
               {covered.map((layer) => (
                 <div key={layer.id} className="py-3">
-                  <dt className="flex items-center gap-2.5 font-bold">
-                    <LayerSwatch layer={layer} />
-                    {layer.name}
-                  </dt>
-                  <dd className="mt-1 pl-6 text-muted">
+                  <dt className="font-bold">{layer.name}</dt>
+                  <dd className="mt-1 text-muted">
                     {project.stack[layer.id]?.join(", ")}
                   </dd>
                 </div>
@@ -112,7 +100,7 @@ export default async function ProjectPage({ params }: Props) {
         {project.highlights.length > 0 && (
           <section aria-labelledby="highlights-title">
             <h2 id="highlights-title" className="text-heading-xl">
-              Najważniejsze elementy
+              Highlights
             </h2>
             <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {project.highlights.map((item) => (
@@ -166,7 +154,7 @@ export default async function ProjectPage({ params }: Props) {
           href={`/projects/${next.slug}`}
           className="group block border-t-2 border-foreground pt-6"
         >
-          <span className="font-semibold text-muted">Następny projekt</span>
+          <span className="font-semibold text-muted">Next project</span>
           <span className="mt-2 flex items-center justify-between gap-6 text-heading-xl transition-colors group-hover:text-primary-bright">
             {next.name}
             <ArrowRight

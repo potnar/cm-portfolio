@@ -9,8 +9,8 @@ type BackLinkProps = {
 };
 
 export function BackLink({
-  href = "/#projekty",
-  children = "Wszystkie projekty",
+  href = "/#projects",
+  children = "All projects",
   className,
 }: BackLinkProps) {
   return (
