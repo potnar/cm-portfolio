@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import { BackLink, Button, Container, Snowy } from "@/components/ui";
+import { BackLink, Button, Container, Seasonal } from "@/components/ui";
 import { getProject, projectLayers, projects } from "@/content/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -58,7 +58,7 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </div>
 
-          <Snowy
+          <Seasonal
             as="aside"
             aria-labelledby="stack-title"
             className="rounded-lg border border-border bg-surface p-6"
@@ -76,7 +76,7 @@ export default async function ProjectPage({ params }: Props) {
                 </div>
               ))}
             </dl>
-          </Snowy>
+          </Seasonal>
         </div>
       </Container>
 
@@ -139,13 +139,13 @@ export default async function ProjectPage({ params }: Props) {
         )}
 
         {project.note && (
-          <Snowy
+          <Seasonal
             as="section"
             className="mt-section-sm rounded-lg border border-primary/40 bg-primary-soft p-8 md:p-12"
           >
             <h2 className="text-heading-lg">{project.note.title}</h2>
             <p className="mt-4 max-w-2xl text-lead">{project.note.text}</p>
-          </Snowy>
+          </Seasonal>
         )}
       </Container>
 

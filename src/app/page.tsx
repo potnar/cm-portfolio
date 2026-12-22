@@ -4,7 +4,7 @@ import { MarathonChart, RideChart } from "@/components/home/Charts";
 import { Hero } from "@/components/home/Hero";
 import { MeasureToggle } from "@/components/home/MeasureToggle";
 import { Projects } from "@/components/home/Projects";
-import { Container, Snowy } from "@/components/ui";
+import { Container, Seasonal } from "@/components/ui";
 import { career } from "@/content/career";
 import { decisions, featuredDecision } from "@/content/decisions";
 import { longestRide, marathon } from "@/content/off-the-clock";
@@ -28,7 +28,7 @@ export default function Home() {
           title="Decisions you can measure"
           intro="Every architectural decision on this site has a problem, a solution and a before and after. I bring the same habit to the teams I work with."
         >
-          <Snowy
+          <Seasonal
             className={`${tile} grid items-center gap-x-14 gap-y-10 lg:grid-cols-2 md:p-10`}
           >
             <div className="flex flex-col gap-4">
@@ -36,7 +36,7 @@ export default function Home() {
               <p className="text-lg text-muted">{featuredDecision.text}</p>
             </div>
             <MeasureToggle />
-          </Snowy>
+          </Seasonal>
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
             {decisions.map((decision) => (
               <div
@@ -85,7 +85,7 @@ export default function Home() {
           intro="I run marathons and ride gravel. I analyse my own training with the same code I write at work."
         >
           <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
-            <Snowy className={tile}>
+            <Seasonal className={tile}>
               <p className="font-semibold text-primary-bright">
                 Warsaw Marathon, {marathon.date}
               </p>
@@ -103,8 +103,8 @@ export default function Home() {
                   {marathon.showTime && ` Finish time ${marathon.time}.`}
                 </figcaption>
               </figure>
-            </Snowy>
-            <Snowy className={tile}>
+            </Seasonal>
+            <Seasonal className={tile}>
               <p className="font-semibold text-primary-bright">
                 Gravel, {longestRide.date}
               </p>
@@ -123,7 +123,7 @@ export default function Home() {
                   in total.
                 </figcaption>
               </figure>
-            </Snowy>
+            </Seasonal>
           </div>
           <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
             <div className="flex flex-col gap-2 border-t border-border-strong pt-5">

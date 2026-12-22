@@ -3,11 +3,11 @@
 // The hero's picture: a drawing of the route that paints with the page, and
 // on devices that run it well, the WebGL terrain (terrain-scene.ts), loaded at
 // the visitor's first interaction and faded in over the drawing once it has
-// drawn its first frame. The scene follows the color scheme, the snow switch
-// and whether it is on screen.
+// drawn its first frame. The scene follows the color scheme, the season on
+// show (with its effects on) and whether it is on screen.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { snowState, subscribeSnow } from "@/lib/snow";
+import { activeSeason, subscribeSeason } from "@/lib/season";
 import { useOnScreen } from "@/lib/use-on-screen";
 import { useSceneTier } from "@/lib/use-scene-tier";
 import { useScheme } from "@/lib/use-scheme";
@@ -31,17 +31,15 @@ function readColors(host: HTMLElement): TerrainColors {
     high: read("primary-hover"),
     route: read("primary-bright"),
     snow: read("snow"),
+    petal: read("petal"),
+    firefly: read("firefly"),
   };
   probe.remove();
   return colors;
 }
 
-const useSnowOn = () =>
-  useSyncExternalStore(
-    subscribeSnow,
-    () => snowState() === "on",
-    () => false,
-  );
+const useActiveSeason = () =>
+  useSyncExternalStore(subscribeSeason, activeSeason, () => null);
 
 export function HeroScene({ className }: { className?: string }) {
   const wrapper = useRef<HTMLDivElement>(null);
@@ -49,15 +47,15 @@ export function HeroScene({ className }: { className?: string }) {
   const scene = useRef<TerrainScene | null>(null);
   const tier = useSceneTier();
   const scheme = useScheme();
-  const snowOn = useSnowOn();
+  const season = useActiveSeason();
   const onScreen = useOnScreen(wrapper);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
   // The latest switches, for the scene to start with.
-  const latest = useRef({ snowOn, onScreen });
+  const latest = useRef({ season, onScreen });
   useEffect(() => {
-    latest.current = { snowOn, onScreen };
+    latest.current = { season, onScreen };
   });
 
   useEffect(() => {
@@ -69,7 +67,7 @@ export function HeroScene({ className }: { className?: string }) {
         if (cancelled || !element) return;
         const created = createTerrainScene(element, readColors(element), {
           quality: tier,
-          snow: latest.current.snowOn,
+          season: latest.current.season,
           still: false,
         });
         created.setRunning(latest.current.onScreen);
@@ -95,7 +93,7 @@ export function HeroScene({ className }: { className?: string }) {
     const element = canvas.current;
     if (element) scene.current?.setColors(readColors(element));
   }, [scheme]);
-  useEffect(() => scene.current?.setSnow(snowOn), [snowOn]);
+  useEffect(() => scene.current?.setSeason(season), [season]);
   useEffect(() => scene.current?.setRunning(onScreen), [onScreen]);
 
   const shown = ready && tier !== "static" && !failed;
@@ -104,7 +102,7 @@ export function HeroScene({ className }: { className?: string }) {
     <div
       ref={wrapper}
       role="img"
-      aria-label="A running route drawing itself across an island of hills while snow falls"
+      aria-label="A running route drawing itself across an island of hills"
       className={cn("relative", className)}
     >
       <svg

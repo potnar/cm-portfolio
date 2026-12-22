@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { SnowToggle } from "@/components/SnowToggle";
+import { SeasonPicker } from "@/components/SeasonPicker";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button, Container } from "@/components/ui";
 
@@ -38,7 +38,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-3">
-          <SnowToggle />
+          <SeasonPicker />
           <ThemeToggle />
           {/* On phones the hero and the footer carry this action. */}
           <Button

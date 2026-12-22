@@ -6,6 +6,7 @@
 // and rotates with it for free. Browser only.
 
 import { subscribeScheme } from "./color-scheme";
+import { activeSeason } from "./season";
 
 /** Room around the button that the canvas covers, in CSS pixels: flakes fall
     in from above, clumps drop away below and past the sides. */
@@ -322,14 +323,14 @@ class Pile {
 
 type Colors = { snow: string; cap: string };
 
-/** How far above `element` flakes can fall from. Another snowy element
+/** How far above `element` flakes can fall from. Another seasonal element
     above it, like a tile in the row above, is a roof: its flakes would
     otherwise be drawn over that element's content, so they start below it,
     as if they had fallen behind it. */
 function openSky(element: HTMLElement) {
   const own = element.getBoundingClientRect();
   let sky: number = ROOM.above;
-  for (const other of document.querySelectorAll(".snow-cap")) {
+  for (const other of document.querySelectorAll(".season-cap")) {
     if (other === element) continue;
     const rect = other.getBoundingClientRect();
     const overlaps = rect.left < own.right && rect.right > own.left;
@@ -365,7 +366,7 @@ export function animateSnowPile(
   let frame = 0;
   let last = 0;
 
-  const snowOn = () => document.documentElement.dataset.snow === "on";
+  const snowOn = () => activeSeason() === "winter";
   const shouldRun = () =>
     snowOn() && motion.matches && onScreen && !document.hidden;
 
@@ -457,7 +458,7 @@ export function animateSnowPile(
   const snowState = new MutationObserver(update);
   snowState.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-snow"],
+    attributeFilter: ["data-season", "data-effects"],
   });
 
   const listen = { signal, passive: true } as const;

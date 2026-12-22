@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Snowfall } from "@/components/Snowfall";
+import { SeasonFall } from "@/components/SeasonFall";
 import { schemeScript } from "@/lib/color-scheme";
 import { site } from "@/lib/site";
-import { snowScript } from "@/lib/snow";
+import { seasonScript } from "@/lib/season";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({
@@ -29,7 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // The snow script sets data-snow on <html> before React hydrates it.
+    // The season script sets data-season and data-effects on <html> before
+    // React hydrates it.
     <html lang="en" className={schibsted.variable} suppressHydrationWarning>
       <head>
         {/* The inline script may change content to a stored choice before the
@@ -40,13 +41,13 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <script dangerouslySetInnerHTML={{ __html: schemeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: snowScript }} />
+        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <SiteHeader />
         <main className="flex-1 pt-header">{children}</main>
         <SiteFooter />
-        <Snowfall />
+        <SeasonFall />
       </body>
     </html>
   );

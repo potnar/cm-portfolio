@@ -34,7 +34,7 @@ export function Chapter({
         className,
       )}
     >
-      <div className="relative shrink-0 border-l-2 border-border-strong pt-1 pl-6 lg:w-44 lg:border-l-0 lg:pl-14">
+      <div className="chapter-rail relative shrink-0 border-l-2 border-border-strong pt-1 pl-6 lg:w-44 lg:border-l-0 lg:pl-14">
         <span
           aria-hidden
           className="absolute top-2 -left-[8px] size-3.5 rounded-full bg-line lg:hidden"
