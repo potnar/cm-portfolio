@@ -1,6 +1,6 @@
 export const site = {
   name: "Mikołaj Cholewa",
-  role: "Frontend Developer",
+  role: "Lead Frontend Architect",
   url: "https://cm-portfolio-seven.vercel.app",
   email: "cholewamikolaj@gmail.com",
   phone: { display: "+48 516 175 434", href: "tel:+48516175434" },

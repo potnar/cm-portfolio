@@ -11,7 +11,7 @@ export function Hero() {
         <HeroScene className="-mx-gutter -mb-4 h-[16rem] sm:h-[24rem] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[52%] 2xl:left-[40%] lg:mx-0 lg:h-auto" />
         <div className="relative flex max-w-2xl flex-col gap-7">
           <p className="text-lg font-semibold text-primary-bright">
-            Frontend developer, 8 years building for the web
+            Lead frontend architect, 8 years building for the web
           </p>
           <h1 id="hero-title" className="text-display text-balance">
             Frontend built for the long run.

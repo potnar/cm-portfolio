@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Frontend developer designing web architecture in React, Next.js and TypeScript that teams can grow for years and users get in a fraction of a second.",
+    "Lead frontend architect designing web architecture in React, Next.js and TypeScript that teams can grow for years and users get in a fraction of a second.",
 };
 
 export default function RootLayout({
