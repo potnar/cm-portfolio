@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Snowy } from "./Snowy";
+import { Seasonal } from "./Seasonal";
 
 const base =
   "relative inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors";
@@ -13,8 +13,8 @@ const variants = {
   ink: "bg-band-foreground text-band hover:bg-band-muted",
 };
 
-/** The filled variants carry snow in winter (see `Snowy`). */
-const snowyVariants = new Set<keyof typeof variants>(["primary", "ink"]);
+/** The filled variants carry the season's weather (see `Seasonal`). */
+const seasonalVariants = new Set<keyof typeof variants>(["primary", "ink"]);
 
 const sizes = {
   sm: "min-h-11 px-5 text-base",
@@ -38,17 +38,17 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const snowy = {
+  const seasonal = {
     kind: "button",
-    snow: snowyVariants.has(variant),
+    seasonal: seasonalVariants.has(variant),
     className: cn(base, variants[variant], sizes[size], className),
   } as const;
 
   if (props.href === undefined) {
     return (
-      <Snowy as="button" type="button" {...props} {...snowy}>
+      <Seasonal as="button" type="button" {...props} {...seasonal}>
         {children}
-      </Snowy>
+      </Seasonal>
     );
   }
 
@@ -56,15 +56,15 @@ export function Button({
 
   if (href.startsWith("/") || href.startsWith("#")) {
     return (
-      <Snowy as={Link} href={href} {...rest} {...snowy}>
+      <Seasonal as={Link} href={href} {...rest} {...seasonal}>
         {children}
-      </Snowy>
+      </Seasonal>
     );
   }
 
   return (
-    <Snowy as="a" href={href} {...rest} {...snowy}>
+    <Seasonal as="a" href={href} {...rest} {...seasonal}>
       {children}
-    </Snowy>
+    </Seasonal>
   );
 }

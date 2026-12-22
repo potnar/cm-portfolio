@@ -1,6 +1,7 @@
 // The hero's WebGL scene in plain three.js: an island of terraced, low-poly
 // terrain, coloured in height bands like a topographic map, with a running
-// route that draws itself across it, a runner at its head and falling snow.
+// route that draws itself across it, a runner at its head and the season's
+// weather falling over it.
 // Browser only, and loaded on demand (see HeroScene), so three.js never
 // reaches the first bundle.
 
@@ -28,6 +29,7 @@ import {
   WebGLRenderer,
 } from "three";
 import type { SceneTier } from "@/lib/scene-tier";
+import type { Season } from "@/lib/season";
 
 export type TerrainColors = {
   background: string;
@@ -36,18 +38,21 @@ export type TerrainColors = {
   high: string;
   route: string;
   snow: string;
+  petal: string;
+  firefly: string;
 };
 
 export type TerrainOptions = {
   quality: Exclude<SceneTier, "static">;
-  snow: boolean;
+  /** The season whose weather falls, or null for none. */
+  season: Season | null;
   /** Draw everything in its final state, with no motion. */
   still: boolean;
 };
 
 export type TerrainScene = {
   setColors(colors: TerrainColors): void;
-  setSnow(on: boolean): void;
+  setSeason(season: Season | null): void;
   setRunning(running: boolean): void;
   dispose(): void;
 };
@@ -82,6 +87,102 @@ const height = (x: number, z: number) =>
 
 const routeZ = (x: number) =>
   14 * Math.sin(x * 0.045) + 6 * Math.sin(x * 0.12 + 1);
+
+/** A blossom petal: a pointed oval, white so the material tints it, a
+    little darker at the base than at the tip. */
+function petalTexture() {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const gradient = context.createLinearGradient(4, 26, 28, 6);
+    gradient.addColorStop(0, "rgb(205 205 205)");
+    gradient.addColorStop(1, "#fff");
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.moveTo(4, 26);
+    context.quadraticCurveTo(4, 6, 28, 6);
+    context.quadraticCurveTo(28, 26, 4, 26);
+    context.fill();
+  }
+  return new CanvasTexture(canvas);
+}
+
+/** A firefly or a grain of pollen: a soft round glow, white so the
+    material tints it. */
+function moteTexture() {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gradient.addColorStop(0, "#fff");
+    gradient.addColorStop(0.35, "rgb(255 255 255 / 0.85)");
+    gradient.addColorStop(1, "rgb(255 255 255 / 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  }
+  return new CanvasTexture(canvas);
+}
+
+/** How each season's weather looks and moves. Speeds are in scene units per
+    frame; a season without an entry has nothing falling. */
+const WEATHER = {
+  winter: {
+    texture: flakeTexture,
+    share: 1,
+    size: 0.9,
+    opacity: 0.95,
+    fall: 0.06,
+    wind: 0,
+    sway: 0.015,
+    spin: 0,
+    color: "snow",
+  },
+  spring: {
+    texture: petalTexture,
+    share: 0.45,
+    size: 1.7,
+    opacity: 0.9,
+    fall: 0.028,
+    wind: 0.04,
+    sway: 0.03,
+    spin: 0.0005,
+    color: "petal",
+  },
+  summer: {
+    texture: moteTexture,
+    share: 0.3,
+    size: 1.2,
+    opacity: 0.9,
+    // Negative: fireflies and pollen rise on warm air.
+    fall: -0.014,
+    wind: 0.008,
+    sway: 0.05,
+    spin: 0,
+    color: "firefly",
+  },
+} satisfies Partial<
+  Record<
+    Season,
+    {
+      texture: () => CanvasTexture;
+      /** Share of the particle budget in use. */
+      share: number;
+      size: number;
+      opacity: number;
+      fall: number;
+      wind: number;
+      sway: number;
+      /** How fast the texture turns, so petals seem to tumble. */
+      spin: number;
+      color: keyof TerrainColors;
+    }
+  >
+>;
+type Weather = (typeof WEATHER)[keyof typeof WEATHER];
 
 function flakeTexture() {
   const size = 32;
@@ -198,7 +299,7 @@ export function createTerrainScene(
   runner.add(halo);
   world.add(runner);
 
-  // Snow: points that fall and wrap round to the top.
+  // Weather: points that fall, ride the wind and wrap round to the top.
   const flakes = new Float32Array(quality.flakes * 3);
   for (let i = 0; i < quality.flakes; i++) {
     flakes[i * 3] = (Math.random() - 0.5) * 160;
@@ -208,17 +309,34 @@ export function createTerrainScene(
   const snowGeometry = new BufferGeometry();
   const snowPosition = new BufferAttribute(flakes, 3);
   snowGeometry.setAttribute("position", snowPosition);
-  const snowTexture = flakeTexture();
   const snowMaterial = new PointsMaterial({
-    size: 0.9,
-    map: snowTexture,
     transparent: true,
-    opacity: 0.95,
     depthWrite: false,
   });
   const snow = new Points(snowGeometry, snowMaterial);
-  snow.visible = options.snow && !options.still;
   scene.add(snow);
+  let weather: Weather | null = null;
+  let palette = colors;
+  const applyWeather = (season: Season | null) => {
+    const next =
+      season && season in WEATHER && !options.still
+        ? WEATHER[season as keyof typeof WEATHER]
+        : null;
+    snow.visible = next !== null;
+    if (next === weather) return;
+    weather = next;
+    snowMaterial.map?.dispose();
+    snowMaterial.map = null;
+    if (!next) return;
+    snowMaterial.map = next.texture();
+    snowMaterial.map.center.set(0.5, 0.5);
+    snowMaterial.size = next.size;
+    snowMaterial.opacity = next.opacity;
+    snowMaterial.color.set(palette[next.color]);
+    snowMaterial.needsUpdate = true;
+    snowGeometry.setDrawRange(0, Math.round(quality.flakes * next.share));
+  };
+  applyWeather(options.season);
 
   const applyColors = (next: TerrainColors) => {
     fog.color.set(next.background);
@@ -255,7 +373,8 @@ export function createTerrainScene(
     routeMaterial.color.set(next.route);
     haloMaterial.color.set(next.route);
     runnerMaterial.color.set(next.ink);
-    snowMaterial.color.set(next.snow);
+    palette = next;
+    if (weather) snowMaterial.color.set(next[weather.color]);
   };
   applyColors(colors);
 
@@ -310,14 +429,19 @@ export function createTerrainScene(
     start ||= time;
     const t = Math.min(1, (time - start) / DRAW_TIME);
     progress = 1 - (1 - t) ** 3;
-    if (snow.visible) {
+    if (weather && snow.visible) {
+      const { fall, wind, sway, spin } = weather;
       for (let i = 0; i < quality.flakes; i++) {
-        let y = flakes[i * 3 + 1] - 0.06 - (i % 7) * 0.008;
+        let y = flakes[i * 3 + 1] - fall * (1 + (i % 7) * 0.133);
         if (y < -8) y = 70;
+        else if (y > 70) y = -8;
         flakes[i * 3 + 1] = y;
-        flakes[i * 3] += Math.sin(time * 0.001 + i) * 0.015;
+        let x = flakes[i * 3] + wind + Math.sin(time * 0.001 + i) * sway;
+        if (x > 80) x = -80;
+        flakes[i * 3] = x;
       }
       snowPosition.needsUpdate = true;
+      if (spin && snowMaterial.map) snowMaterial.map.rotation = time * spin;
     }
     draw(time);
   };
@@ -343,8 +467,8 @@ export function createTerrainScene(
       applyColors(next);
       draw(performance.now());
     },
-    setSnow(on) {
-      snow.visible = on && !options.still;
+    setSeason(season) {
+      applyWeather(season);
       draw(performance.now());
     },
     setRunning,
@@ -368,7 +492,7 @@ export function createTerrainScene(
         snowMaterial,
       ])
         material.dispose();
-      snowTexture.dispose();
+      snowMaterial.map?.dispose();
       renderer.dispose();
     },
   };

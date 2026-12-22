@@ -53,6 +53,32 @@
      filled buttons sit on pastel or ink fills, so they are white in both. */
   --color-snow: light-dark(var(--light-snow), var(--dark-snow));
   --color-snowcap: #ffffff;
+  /* Spring: blossom petals, deep at the base and pale at the tip. */
+  --color-petal: light-dark(var(--light-petal), var(--dark-petal));
+  --color-petal-tip: light-dark(var(--light-petal-tip), var(--dark-petal-tip));
+  /* Summer: fireflies and pollen. */
+  --color-firefly: light-dark(var(--light-firefly), var(--dark-firefly));
+  /* The chapter route in summer: a gravel road. */
+  --color-gravel: light-dark(var(--light-gravel), var(--dark-gravel));
+  --color-gravel-edge: light-dark(
+    var(--light-gravel-edge),
+    var(--dark-gravel-edge)
+  );
+  --color-gravel-stone: light-dark(
+    var(--light-gravel-stone),
+    var(--dark-gravel-stone)
+  );
+  /* The chapter route: a vine, bare in winter. */
+  --color-vine: light-dark(var(--light-vine), var(--dark-vine));
+  --color-bark: light-dark(var(--light-bark), var(--dark-bark));
+  --color-blossom-leaf: light-dark(
+    var(--light-blossom-leaf),
+    var(--dark-blossom-leaf)
+  );
+  --color-blossom-heart: light-dark(
+    var(--light-blossom-heart),
+    var(--dark-blossom-heart)
+  );
   /* Icicles: translucent ice, clearer from the root to the tip. */
   --color-ice: light-dark(var(--light-ice), var(--dark-ice));
   --color-ice-tip: light-dark(var(--light-ice-tip), var(--dark-ice-tip));
@@ -137,6 +163,16 @@
   --light-line: #8f80e0;
   --light-second: #f5cdbd;
   --light-snow: #b4a9e6;
+  --light-petal: #ec9bb6;
+  --light-petal-tip: #f8d3df;
+  --light-blossom-heart: #e2a93f;
+  --light-blossom-leaf: #8db57a;
+  --light-firefly: #e2a72e;
+  --light-gravel: #eadfc9;
+  --light-gravel-edge: #d2c3a6;
+  --light-gravel-stone: #b5a386;
+  --light-vine: #6f9763;
+  --light-bark: #9a8ea6;
   --light-ice: rgb(143 128 224 / 0.6);
   --light-ice-tip: rgb(143 128 224 / 0.06);
 
@@ -155,6 +191,16 @@
   --dark-line: #9d8ff0;
   --dark-second: #f1bfa9;
   --dark-snow: #ffffff;
+  --dark-petal: #f2adc4;
+  --dark-petal-tip: #fde3eb;
+  --dark-blossom-heart: #f3cf72;
+  --dark-blossom-leaf: #a5cf90;
+  --dark-firefly: #ffe27a;
+  --dark-gravel: #5e5460;
+  --dark-gravel-edge: #463e50;
+  --dark-gravel-stone: #8f8290;
+  --dark-vine: #8fbd7e;
+  --dark-bark: #8a7fa0;
   --dark-ice: rgb(214 208 255 / 0.5);
   --dark-ice-tip: rgb(200 190 255 / 0.04);
 }
@@ -186,10 +232,6 @@
     }
   }
 }
-
-/* winter: styles apply from December to February, when the head script sets
-   <html data-snow> (see src/lib/snow.ts). */
-@custom-variant winter (&:where(:root[data-snow] *));
 
 /* The largest type styles and the gutter step up at wider breakpoints. */
 :root {
@@ -306,6 +348,19 @@
 .chapter-route-dot {
   offset-rotate: 0deg;
   offset-distance: 0%;
+
+  /* In summer a gravel bike rides the road in place of the dot. */
+  :root[data-effects="on"][data-season="summer"] & {
+    background: transparent;
+
+    & > .chapter-route-halo {
+      display: none;
+    }
+
+    & > .chapter-route-bike {
+      display: block;
+    }
+  }
 }
 
 @keyframes chapter-route-draw {
@@ -323,6 +378,70 @@
   }
 }
 
+/* The chapter route is a vine (ChapterRoute.tsx). Decorations carry the
+   seasons they show in; "plain" is when no built season's effects are on.
+   Winter leaves it a bare stem. */
+.route-vine {
+  stroke: var(--color-vine);
+
+  :root[data-effects="on"][data-season="winter"] & {
+    stroke: var(--color-bark);
+  }
+}
+
+.route-when {
+  display: none;
+}
+
+:root:not(
+    [data-effects="on"]:is(
+      [data-season="spring"],
+      [data-season="summer"],
+      [data-season="winter"]
+    )
+  )
+  .route-when[data-when~="plain"],
+:root[data-effects="on"][data-season="spring"] .route-when[data-when~="spring"],
+:root[data-effects="on"][data-season="summer"] .route-when[data-when~="summer"],
+:root[data-effects="on"][data-season="winter"]
+  .route-when[data-when~="winter"] {
+  display: inline;
+}
+
+/* The vine's blossoms are buds until the visitor points at the rail; then
+   they open one after another with a little spring, and close slowly when
+   the pointer leaves. --open (registered with the buttons' blossoms) turns
+   the petals out of the bud and shows the heart. */
+.route-blossom {
+  --open: 0;
+  transition: --open 1.1s cubic-bezier(0.4, 0, 0.3, 1)
+    calc(0.2s + var(--delay) * 1.5);
+
+  .chapter-rail:hover & {
+    --open: 1;
+    transition: --open 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+
+  & > ellipse:not(.route-blossom-cup) {
+    transform-origin: 0 0;
+    rotate: calc((var(--n) - 2) * (8deg + 64deg * var(--open)));
+    scale: calc(0.58 + 0.42 * var(--open)) calc(0.78 + 0.22 * var(--open));
+  }
+
+  & > .route-blossom-cup {
+    opacity: calc(1 - var(--open) * 1.5);
+  }
+
+  & > .route-blossom-heart {
+    transform-origin: 0 0;
+    scale: var(--open);
+  }
+}
+
 /* The hero's drawn route, until the 3D scene takes over. */
 @media (prefers-reduced-motion: no-preference) {
   .route-draw {
@@ -337,18 +456,20 @@
   }
 }
 
-/* Winter snow (see src/lib/snow.ts). Everything here runs on the compositor:
-   the flakes and the snow on buttons move only with transforms and opacity,
-   so the effect costs no JavaScript and no main-thread time. */
+/* Seasonal effects (see src/lib/season.ts). Everything here runs on the
+   compositor: the falling weather and the weather on buttons move only with
+   transforms and opacity, so the effects cost no JavaScript and no
+   main-thread time. */
 
-/* Falling snow: every flake is its own element with its own speed, start,
-   size and drift (set in Snowfall.tsx), so no two move in step. The flake
-   falls at a steady speed, as snow does once it reaches terminal velocity,
-   while its dot sways on two overlapping cycles of different lengths; their
-   sum never repeats in an obvious way. Near flakes are bigger, brighter,
-   faster and sway wider than far ones. It only runs when the visitor allows
-   motion; still flakes would read as dust. */
-.snowfall {
+/* Falling weather: every particle is its own element with its own speed,
+   start, size and drift (set in SeasonFall.tsx), so no two move in step.
+   Each falls at a steady speed, as light things do once they reach terminal
+   velocity, while its shape sways on two overlapping cycles of different
+   lengths; their sum never repeats in an obvious way. Near particles are
+   bigger, brighter, faster and sway wider than far ones. Only the set for
+   the season on show runs, and only when the visitor allows motion; still
+   particles would read as dust. */
+.season-fall {
   display: none;
   position: fixed;
   inset: 0;
@@ -357,8 +478,10 @@
   pointer-events: none;
   contain: strict;
 
-  :root[data-snow="on"] & {
-    @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-effects="on"][data-season="winter"] &[data-season="winter"],
+    :root[data-effects="on"][data-season="spring"] &[data-season="spring"],
+    :root[data-effects="on"][data-season="summer"] &[data-season="summer"] {
       display: block;
     }
   }
@@ -373,9 +496,24 @@
     left: var(--x);
     translate: 0 0;
     opacity: var(--opacity);
-    animation: snowfall-fall var(--fall) linear var(--delay) infinite;
+    animation: season-fall var(--fall) linear var(--delay) infinite;
 
-    /* Phones get half the flakes. */
+    &::before {
+      content: "";
+      display: block;
+      width: var(--size);
+      height: var(--size);
+      translate: 0 0;
+      transform: translateX(0);
+      animation:
+        season-sway var(--sway-time) ease-in-out var(--delay) infinite alternate,
+        season-drift calc(var(--sway-time) * 2.7) ease-in-out var(--delay)
+          infinite alternate;
+    }
+  }
+
+  /* Winter: round flakes. Phones get half of them. */
+  &[data-season="winter"] > i {
     &:nth-child(n + 33) {
       display: none;
 
@@ -385,31 +523,102 @@
     }
 
     &::before {
-      content: "";
-      display: block;
-
-      width: var(--size);
-      height: var(--size);
       border-radius: 50%;
       background: radial-gradient(closest-side, var(--color-snow) 55%, #0000);
-      translate: 0 0;
-      transform: translateX(0);
+    }
+  }
+
+  /* Spring: blossom petals, carried right by a breeze and tumbling about
+     their own axis, deep at the base and pale at the tip. Phones get half. */
+  &[data-season="spring"] > i {
+    animation-name: season-fall-windy;
+
+    &:nth-child(n + 18) {
+      display: none;
+
+      @variant md {
+        display: block;
+      }
+    }
+
+    &::before {
+      height: calc(var(--size) * 0.72);
+      border-radius: 100% 0 100% 0 / 100% 0 100% 0;
+      background: linear-gradient(
+        135deg,
+        var(--color-petal),
+        var(--color-petal-tip) 70%
+      );
+      rotate: var(--axis) 0deg;
       animation:
-        snowfall-sway var(--sway-time) ease-in-out var(--delay) infinite
-          alternate,
-        snowfall-drift calc(var(--sway-time) * 2.7) ease-in-out var(--delay)
-          infinite alternate;
+        season-sway var(--sway-time) ease-in-out var(--delay) infinite alternate,
+        season-drift calc(var(--sway-time) * 2.7) ease-in-out var(--delay)
+          infinite alternate,
+        season-tumble var(--tumble) linear var(--delay) infinite;
+    }
+  }
+
+  /* Summer: fireflies and pollen rising on warm air from the bottom of the
+     screen, wandering wide and pulsing with light. Phones get half. */
+  &[data-season="summer"] > i {
+    top: auto;
+    bottom: -1rem;
+    animation-name: season-rise;
+
+    &:nth-child(n + 16) {
+      display: none;
+
+      @variant md {
+        display: block;
+      }
+    }
+
+    &::before {
+      border-radius: 50%;
+      background: radial-gradient(
+        closest-side,
+        var(--color-firefly) 40%,
+        #0000
+      );
+      box-shadow: 0 0 calc(var(--size) * 1.5) var(--color-firefly);
+      animation:
+        season-sway var(--sway-time) ease-in-out var(--delay) infinite alternate,
+        season-drift calc(var(--sway-time) * 2.7) ease-in-out var(--delay)
+          infinite alternate,
+        season-glow var(--glow) ease-in-out var(--delay) infinite alternate;
     }
   }
 }
 
-@keyframes snowfall-fall {
+@keyframes season-rise {
+  to {
+    translate: var(--wind) calc(-100vh - 2rem);
+  }
+}
+
+/* A firefly's light swells and fades. */
+@keyframes season-glow {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes season-fall {
   to {
     translate: 0 calc(100vh + 2rem);
   }
 }
 
-@keyframes snowfall-sway {
+@keyframes season-fall-windy {
+  to {
+    translate: var(--wind) calc(100vh + 2rem);
+  }
+}
+
+@keyframes season-sway {
   from {
     translate: calc(-1 * var(--sway)) 0;
   }
@@ -418,12 +627,18 @@
   }
 }
 
-@keyframes snowfall-drift {
+@keyframes season-drift {
   from {
     transform: translateX(calc(-0.6 * var(--sway)));
   }
   to {
     transform: translateX(calc(0.6 * var(--sway)));
+  }
+}
+
+@keyframes season-tumble {
+  to {
+    rotate: var(--axis) 360deg;
   }
 }
 
@@ -433,14 +648,14 @@
    instead (::before). Icicles (::after) form under the bottom edge either
    way. Hovering or focusing the button shakes it and throws the snow off. */
 @layer components {
-  .snow-cap {
+  .season-cap {
     rotate: 0deg;
   }
 
   /* A tile is far wider than a button: longer icicles, set further in from
      the larger corners, and a gentler shake, as a big panel tilting by
      degrees reads as a glitch. */
-  .snow-tile {
+  .season-tile {
     /* White snow vanishes on a white tile; tiles wear the snow color of the
        falling flakes, which is white only in the dark scheme. */
     --color-snowcap: var(--color-snow);
@@ -458,14 +673,14 @@
     color: var(--color-snow);
     fill: var(--color-snowcap);
 
-    :root[data-snow="on"] & {
+    :root[data-effects="on"][data-season="winter"] & {
       @media (prefers-reduced-motion: no-preference) {
         display: block;
       }
     }
   }
 
-  :root[data-snow="on"] .snow-cap {
+  :root[data-effects="on"][data-season="winter"] .season-cap {
     /* Above the falling snow, which then passes behind the button rather
        than through it. */
     z-index: 31;
@@ -599,5 +814,232 @@
   }
   80% {
     rotate: calc(1deg * var(--shake, 1));
+  }
+}
+
+/* How far a blossom has opened: 0 is a closed bud, 1 a full flower. One
+   registered number, so a single transition drives every petal of it. */
+@property --open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Spring on the filled buttons and on tiles: cherry blossoms in loose
+   clusters on the top edge (SpringBlossoms.tsx), mostly closed buds.
+   Hovering or focusing the element opens them one after another, with a
+   little spring; once the pointer leaves they slowly close again. With
+   reduced motion they open and close at once. */
+@layer components {
+  .season-blossoms {
+    display: none;
+    position: absolute;
+    inset-inline: var(--petal-inset, 0.75rem);
+    top: 0;
+    height: 0;
+    pointer-events: none;
+
+    :root[data-effects="on"][data-season="spring"] & {
+      display: block;
+    }
+
+    /* One blossom: centred on the edge, five petals around its heart. */
+    & > span {
+      --open: var(--rest);
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      height: var(--size);
+      translate: -50% -50%;
+      rotate: calc(var(--angle) * var(--open));
+      filter: drop-shadow(0 1px 0.5px rgb(30 26 56 / 0.2));
+      transition: --open 1.2s cubic-bezier(0.4, 0, 0.3, 1)
+        calc(0.25s + var(--delay) * 2);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      /* Closed, the petals stand together as a bud pointing up; open, they
+         turn out to both sides, a fifth of a turn apart, and grow. */
+      & > i {
+        position: absolute;
+        left: 29%;
+        bottom: 50%;
+        width: 42%;
+        height: 54%;
+        border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+        background: linear-gradient(
+          to top,
+          var(--color-petal),
+          var(--color-petal-tip) 70%
+        );
+        transform-origin: 50% 100%;
+        rotate: calc((var(--n) - 2) * (7deg + 65deg * var(--open)));
+        scale: calc(0.68 + 0.32 * var(--open)) calc(0.8 + 0.2 * var(--open));
+      }
+
+      /* The green cup holding a bud; it fades as the flower opens. */
+      &::before {
+        content: "";
+        position: absolute;
+        left: 34%;
+        top: 40%;
+        width: 32%;
+        height: 24%;
+        border-radius: 15% 15% 50% 50%;
+        background: var(--color-blossom-leaf);
+        z-index: 1;
+        opacity: calc(1 - var(--open) * 1.5);
+      }
+
+      /* The heart shows only as the flower opens. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 36%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          var(--color-blossom-heart) 45%,
+          transparent 72%
+        );
+        scale: var(--open);
+      }
+    }
+  }
+
+  /* A tile is wide: blossoms further in from its larger corners. */
+  .season-tile {
+    --petal-inset: 2rem;
+  }
+
+  :root[data-effects="on"][data-season="spring"] .season-cap {
+    /* Above the falling petals, which then pass behind the element. */
+    z-index: 31;
+
+    /* A tile is focused through the link inside it. */
+    &:is(:hover, :focus-visible, :has(:focus-visible)) .season-blossoms > span {
+      --open: 1;
+      transition: --open 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+}
+
+/* How far a resting firefly has taken off: 0 on the edge, 1 out where it
+   wanders. One registered number, so its flight eases in and out. */
+@property --fly {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Summer on the filled buttons and on tiles: fireflies resting along the
+   top edge, glowing softly (SummerFireflies.tsx). Hovering or focusing the
+   element sends them up to wander above it, each on its own loop; once the
+   pointer leaves they drift back down and settle. With reduced motion they
+   stay put and only glow brighter. */
+@layer components {
+  .season-fireflies {
+    display: none;
+    position: absolute;
+    inset-inline: var(--petal-inset, 0.75rem);
+    top: 0;
+    height: 0;
+    pointer-events: none;
+
+    :root[data-effects="on"][data-season="summer"] & {
+      display: block;
+    }
+
+    & > i {
+      --fly: 0;
+      position: absolute;
+      left: var(--x);
+      top: -0.15rem;
+      width: var(--size);
+      height: var(--size);
+      translate: calc(-50% + var(--dx) * var(--fly))
+        calc(-50% + var(--dy) * var(--fly));
+      transition: --fly 1.6s cubic-bezier(0.45, 0, 0.3, 1)
+        calc(0.2s + var(--delay));
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          closest-side,
+          var(--color-firefly) 45%,
+          #0000
+        );
+        box-shadow: 0 0 calc(var(--size) * 1.4) var(--color-firefly);
+        opacity: 0.6;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &::before {
+          animation:
+            season-glow var(--glow) ease-in-out var(--delay) infinite alternate,
+            firefly-wander var(--wander) ease-in-out var(--delay) infinite
+              alternate;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  :root[data-effects="on"][data-season="summer"] .season-cap {
+    z-index: 31;
+
+    &:is(:hover, :focus-visible, :has(:focus-visible)) .season-fireflies > i {
+      --fly: 1;
+      transition: --fly 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay);
+
+      @media (prefers-reduced-motion: reduce) {
+        --fly: 0;
+
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+/* The loop a firefly wanders: small while it rests, wide once it flies. */
+@keyframes firefly-wander {
+  from {
+    translate: calc(var(--wx) * -0.15 - var(--wx) * var(--fly))
+      calc(var(--wy) * var(--fly));
+  }
+  to {
+    translate: calc(var(--wx) * 0.15 + var(--wx) * var(--fly))
+      calc(var(--wy) * -1 * var(--fly));
+  }
+}
+
+/* The season picker's panel opens under its button, its implicit anchor as
+   the popover's invoker, and flips above when there is no room. Without
+   anchor positioning it sits under the header at the right edge. */
+.season-panel {
+  inset: auto;
+  margin: 0.5rem 0 0;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+
+  @supports not (position-area: block-end) {
+    position: fixed;
+    inset: var(--spacing-header) var(--spacing-gutter) auto auto;
+    margin: 0;
   }
 }
