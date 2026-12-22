@@ -3,13 +3,15 @@ import { layers, type LayerId } from "./layers";
 export type Project = {
   slug: string;
   name: string;
-  /** One sentence for the home page card and the meta description. */
+  /** One sentence for the home page list and the meta description. */
   summary: string;
   /** Opening paragraph of the project page. */
   intro: string;
+  /** The featured project's story on the home page. */
+  story?: { problem: string; architecture: string };
   /** Technologies grouped by the layer of the app they belong to. */
   stack: Partial<Record<LayerId, string[]>>;
-  /** The short list shown on the home page card. */
+  /** The short list shown in the home page list. */
   cardTech: string[];
   cover?: { src: string; alt: string };
   highlights: { title: string; text: string }[];
@@ -23,9 +25,15 @@ export const projects: Project[] = [
     slug: "stridestack",
     name: "StrideStack",
     summary:
-      "Platforma fitness, która czyta pliki .FIT z zegarków Suunto i ze Stravy oraz śledzi parametry zdrowia.",
+      "A fitness platform that reads .FIT files from Suunto watches and Strava and tracks health metrics.",
     intro:
-      "Platforma do monitorowania postępów sportowych i zdrowotnych. StrideStack łączy dane z wielu źródeł i pozwala analizować treningi oraz parametry organizmu w jednym, przejrzystym miejscu.",
+      "A platform for tracking sports and health progress. StrideStack brings data from many sources together, so training and body metrics can be analysed in one clear place.",
+    story: {
+      problem:
+        "Workouts from a Suunto watch and from Strava live in different places and formats.",
+      architecture:
+        "Next.js, Prisma and PostgreSQL, its own .FIT file reader and a PWA for the phone.",
+    },
     stack: {
       ui: ["Next.js", "PWA", "Mapbox"],
       data: ["Prisma", "PostgreSQL"],
@@ -33,38 +41,38 @@ export const projects: Project[] = [
     cardTech: ["Next.js", "Prisma", "PostgreSQL", "PWA"],
     cover: {
       src: "/projects/stridestack.webp",
-      alt: "Ekran postępów w aplikacji StrideStack",
+      alt: "The progress screen in StrideStack",
     },
     highlights: [
       {
-        title: "Parsing plików .FIT",
-        text: "Własny parser plików .FIT importuje dane prosto z urządzeń Suunto i Garmin oraz ze Stravy.",
+        title: ".FIT file parsing",
+        text: "Its own .FIT parser imports data straight from Suunto and Garmin devices and from Strava.",
       },
       {
-        title: "Parametry zdrowia",
-        text: "Masa ciała, BMI i inne wskaźniki zdrowia z wykresami trendów.",
+        title: "Health metrics",
+        text: "Body weight, BMI and other health metrics with trend charts.",
       },
       {
-        title: "Analiza trasy",
-        text: "Wizualizacja GPS i analiza tempa na mapach Mapbox.",
+        title: "Route analysis",
+        text: "GPS visualisation and pace analysis on Mapbox maps.",
       },
       {
         title: "Dashboard",
-        text: "Personalizowany widok z najnowszymi statystykami i osiągnięciami.",
+        text: "A personal view with the latest stats and achievements.",
       },
       {
         title: "PWA",
-        text: "Aplikację można zainstalować na telefonie i używać offline.",
+        text: "The app installs on a phone and works offline.",
       },
     ],
     note: {
-      title: "Technologia i wydajność",
-      text: "System działa na Next.js 15, Prisma ORM i PostgreSQL. Binarne pliki .FIT przetwarzają zoptymalizowane algorytmy, które szybko obrabiają dane po stronie klienta i serwera.",
+      title: "Technology and performance",
+      text: "The system runs on Next.js 15, Prisma ORM and PostgreSQL. Binary .FIT files go through optimised algorithms that process the data quickly on both the client and the server.",
     },
     links: [
-      { label: "Otwórz demo", href: "https://stridestack.vercel.app" },
+      { label: "Open the demo", href: "https://stridestack.vercel.app" },
       {
-        label: "Kod na GitHubie",
+        label: "Code on GitHub",
         href: "https://github.com/potnar/stridestack",
       },
     ],
@@ -72,49 +80,48 @@ export const projects: Project[] = [
   {
     slug: "data-janitor",
     name: "Data Janitor",
-    summary:
-      "Czyści i przekształca dane z plików CSV i Excel według automatycznych reguł.",
+    summary: "Cleans and reshapes CSV and Excel data with automatic rules.",
     intro:
-      "Narzędzie, które automatyzuje czyszczenie i transformację danych. Data Janitor zamienia chaos w uporządkowane informacje i oszczędza godziny żmudnej pracy ręcznej.",
+      "A tool that automates cleaning and transforming data. Data Janitor turns chaos into ordered information and saves hours of tedious manual work.",
     stack: {
       ui: ["React", "TypeScript"],
-      data: ["Parsowanie CSV i Excel w przeglądarce"],
+      data: ["CSV and Excel parsing in the browser"],
     },
     cardTech: ["React", "TypeScript"],
     cover: {
       src: "/projects/data-janitor.webp",
-      alt: "Ekran importu plików w aplikacji Data Janitor",
+      alt: "The file import screen in Data Janitor",
     },
     highlights: [
       {
-        title: "Import CSV i Excel",
-        text: "Szybki import i podgląd dużych zbiorów danych z arkuszy kalkulacyjnych.",
+        title: "CSV and Excel import",
+        text: "Fast import and preview of large data sets from spreadsheets.",
       },
       {
-        title: "Automatyczne reguły",
-        text: "Reguły naprawcze stosowane jednym kliknięciem do tysięcy rekordów naraz.",
+        title: "Automatic rules",
+        text: "Repair rules applied to thousands of records at once with one click.",
       },
       {
-        title: "Standaryzacja",
-        text: "Ujednolica formaty dat, numerów telefonów i adresów e-mail.",
+        title: "Standardisation",
+        text: "Unifies the formats of dates, phone numbers and email addresses.",
       },
       {
-        title: "Deduplikacja",
-        text: "Wykrywa i scala zduplikowane wpisy.",
+        title: "Deduplication",
+        text: "Finds and merges duplicate entries.",
       },
       {
-        title: "Eksport",
-        text: "Oczyszczone dane do pobrania w formacie gotowym do użycia.",
+        title: "Export",
+        text: "Clean data to download in a ready-to-use format.",
       },
     ],
     note: {
-      title: "Dane zostają w przeglądarce",
-      text: "Aplikacja przetwarza pliki lokalnie, w przeglądarce, więc działa szybko, a dane nie trafiają na żaden serwer.",
+      title: "The data stays in the browser",
+      text: "The app processes files locally, in the browser, so it is fast and the data never reaches a server.",
     },
     links: [
-      { label: "Otwórz demo", href: "https://data-janitor-pl.vercel.app" },
+      { label: "Open the demo", href: "https://data-janitor-pl.vercel.app" },
       {
-        label: "Kod na GitHubie",
+        label: "Code on GitHub",
         href: "https://github.com/potnar/data-janitor",
       },
     ],
@@ -122,9 +129,9 @@ export const projects: Project[] = [
   {
     slug: "utm-architect",
     name: "UTM Architect",
-    summary: "Kreator i walidator linków śledzących kampanie marketingowe.",
+    summary: "Builds and validates tracking links for marketing campaigns.",
     intro:
-      "Narzędzie do zarządzania linkami kampanii marketingowych. UTM Architect pozwala szybko generować, katalogować i walidować parametry śledzenia, dzięki czemu dane analityczne pozostają spójne.",
+      "A tool for managing marketing campaign links. UTM Architect generates, catalogues and validates tracking parameters quickly, so analytics data stays consistent.",
     stack: {
       ui: ["React", "Vite"],
       data: ["Local Storage"],
@@ -132,38 +139,38 @@ export const projects: Project[] = [
     cardTech: ["React", "Vite"],
     cover: {
       src: "/projects/utm-architect.webp",
-      alt: "Formularz parametrów kampanii w aplikacji UTM Architect",
+      alt: "The campaign parameters form in UTM Architect",
     },
     highlights: [
       {
-        title: "Precyzyjne śledzenie",
-        text: "Szablony i walidacja w czasie rzeczywistym eliminują błędy w nazwach kampanii.",
+        title: "Precise tracking",
+        text: "Templates and live validation remove mistakes in campaign names.",
       },
       {
-        title: "Łatwe udostępnianie",
-        text: "Gotowy link można od razu skopiować albo zamienić w kod QR do materiałów offline.",
+        title: "Easy sharing",
+        text: "A finished link can be copied at once or turned into a QR code for print.",
       },
       {
         title: "Generator",
-        text: "Prosty interfejs do budowania linków z parametrami UTM.",
+        text: "A simple interface for building links with UTM parameters.",
       },
       {
-        title: "Historia",
-        text: "Wygenerowane linki zapisują się w lokalnej historii przeglądarki.",
+        title: "History",
+        text: "Generated links are kept in the browser's local history.",
       },
       {
-        title: "Szablony",
-        text: "Zestawy parametrów dla powtarzalnych kampanii.",
+        title: "Templates",
+        text: "Parameter sets for recurring campaigns.",
       },
     ],
     note: {
-      title: "Marketing i technologia",
-      text: "Narzędzie dla marketerów, którzy potrzebują niezawodnego i szybkiego sposobu na porządek w linkach reklamowych.",
+      title: "Marketing and technology",
+      text: "A tool for marketers who need a reliable, fast way to keep their ad links in order.",
     },
     links: [
-      { label: "Otwórz demo", href: "https://utm-architect-app.vercel.app" },
+      { label: "Open the demo", href: "https://utm-architect-app.vercel.app" },
       {
-        label: "Kod na GitHubie",
+        label: "Code on GitHub",
         href: "https://github.com/potnar/utm-architect",
       },
     ],
@@ -172,9 +179,9 @@ export const projects: Project[] = [
     slug: "nestjs-demo",
     name: "NestJS/Next.js Demo",
     summary:
-      "Aplikacja fullstack z własnym API w NestJS, interfejsem w Next.js i laboratorium 3D.",
+      "A full-stack app with its own NestJS API, a Next.js interface and a 3D lab.",
     intro:
-      "Demonstracja architektury fullstack: Next.js po stronie klienta i NestJS po stronie serwera. Projekt pokazuje dobre praktyki budowania nowoczesnych aplikacji webowych.",
+      "A full-stack architecture demo: Next.js on the client and NestJS on the server. The project shows good practice for building modern web applications.",
     stack: {
       motion: ["Three.js"],
       ui: ["Next.js", "TypeScript", "Tailwind CSS"],
@@ -184,39 +191,39 @@ export const projects: Project[] = [
     cardTech: ["Next.js", "NestJS", "TypeScript", "Three.js"],
     cover: {
       src: "/projects/nestjs-demo.webp",
-      alt: "Interaktywne laboratorium 3D w aplikacji demo",
+      alt: "The interactive 3D lab in the demo app",
     },
     highlights: [
       {
         title: "Frontend",
-        text: "Next.js z App Routerem dla szybkiego renderowania i SEO, z dynamicznym ładowaniem komponentów i płynnymi przejściami.",
+        text: "Next.js with the App Router for fast rendering and SEO, with dynamically loaded components and smooth transitions.",
       },
       {
         title: "Backend",
-        text: "Skalowalne API w NestJS: architektura modułowa, wstrzykiwanie zależności i pełne wsparcie TypeScriptu.",
+        text: "A scalable NestJS API: modular architecture, dependency injection and full TypeScript support.",
       },
     ],
     checklist: {
-      title: "Standardy i jakość",
+      title: "Standards and quality",
       items: [
-        "Pełna typizacja end-to-end",
-        "Integracja z bazą danych przez Prisma",
-        "Uwierzytelnianie JWT",
-        "Walidacja danych (Zod, class-validator)",
-        "Dokumentacja API w Swaggerze",
+        "End-to-end typing",
+        "Database access through Prisma",
+        "JWT authentication",
+        "Data validation (Zod, class-validator)",
+        "API documentation in Swagger",
       ],
     },
     note: {
-      title: "Gotowe na rozbudowę",
-      text: "Architektura pozwala łatwo dodawać mikrousługi i wspiera pracę w dużych zespołach.",
+      title: "Ready to grow",
+      text: "The architecture makes it easy to add microservices and supports work in large teams.",
     },
     links: [
       {
-        label: "Otwórz demo",
+        label: "Open the demo",
         href: "https://nestjs-nextjs-demo-frontend.vercel.app/pl/threejs",
       },
       {
-        label: "Kod na GitHubie",
+        label: "Code on GitHub",
         href: "https://github.com/potnar/nestjs-nextjs-demo",
       },
     ],
@@ -225,9 +232,9 @@ export const projects: Project[] = [
     slug: "crowder",
     name: "Crowder.pro",
     summary:
-      "Platforma crowdfundingowa z płatnościami Tpay i Stripe oraz obsługą kampanii.",
+      "A crowdfunding platform with Tpay and Stripe payments and campaign management.",
     intro:
-      "Platforma crowdfundingowa zaprojektowana z myślą o skalowalności i bezpieczeństwie. Twórcy zbierają na niej fundusze, a inwestorzy bezpiecznie wspierają wybrane projekty.",
+      "A crowdfunding platform designed for scale and security. Creators raise funds on it, and backers support the projects they choose safely.",
     stack: {
       ui: ["React", "Next.js", "Material UI", "Tailwind CSS", "React Router"],
       api: ["Node.js", "JWT", "Tpay", "Stripe", "Docker"],
@@ -236,28 +243,27 @@ export const projects: Project[] = [
     cardTech: ["React", "Next.js", "Node.js", "Tpay", "Stripe"],
     highlights: [],
     checklist: {
-      title: "Kluczowe funkcje",
+      title: "Key features",
       items: [
-        "Płatności przez Tpay i Stripe",
-        "Zarządzanie kampaniami w czasie rzeczywistym",
-        "Weryfikacja tożsamości",
-        "Panel analityczny dla twórców",
-        "Automatyczne raporty i powiadomienia",
+        "Payments through Tpay and Stripe",
+        "Live campaign management",
+        "Identity verification",
+        "An analytics panel for creators",
+        "Automatic reports and notifications",
       ],
     },
     note: {
-      title: "Wyniki i wdrożenie",
-      text: "Projekt zoptymalizowano pod kątem szybkości ładowania i konwersji. Next.js i Server Components dały bardzo dobre wyniki Core Web Vitals, co przełożyło się na sukces kampanii.",
+      title: "Results and launch",
+      text: "The project was tuned for loading speed and conversion. Next.js and Server Components gave very good Core Web Vitals, which helped the campaigns succeed.",
     },
-    links: [{ label: "Odwiedź Crowder.pro", href: "https://crowder.pro" }],
+    links: [{ label: "Visit Crowder.pro", href: "https://crowder.pro" }],
   },
   {
     slug: "pytajnikdb",
     name: "PytajnikDB",
-    summary:
-      "Interaktywna baza danych z rozbudowanym filtrowaniem i wyszukiwaniem.",
+    summary: "An interactive database with rich filtering and search.",
     intro:
-      "Interaktywna baza danych do szybkiego wyszukiwania i filtrowania dużych zbiorów informacji. Wyróżnia ją wyszukiwanie natychmiastowe i rozbudowane filtry.",
+      "An interactive database for searching and filtering large sets of information quickly. Instant search and rich filters set it apart.",
     stack: {
       ui: ["React", "Next.js", "TypeScript"],
       api: ["Firebase"],
@@ -266,29 +272,29 @@ export const projects: Project[] = [
     cardTech: ["Next.js", "Prisma", "PostgreSQL", "Firebase"],
     highlights: [
       {
-        title: "Wyszukiwanie natychmiastowe",
-        text: "Wyniki pojawiają się w milisekundach dzięki indeksowaniu i optymalizacji zapytań.",
+        title: "Instant search",
+        text: "Results appear in milliseconds thanks to indexing and optimised queries.",
       },
       {
-        title: "Inteligentne filtry",
-        text: "Filtry zależne od kontekstu prowadzą prosto do szukanych rekordów.",
+        title: "Smart filters",
+        text: "Context-aware filters lead straight to the records you are looking for.",
       },
       {
         title: "Frontend",
-        text: "React z pełnym wykorzystaniem hooków dla responsywnego interfejsu.",
+        text: "React with hooks throughout for a responsive interface.",
       },
       {
         title: "Backend",
-        text: "Firebase Firestore synchronizuje dane w czasie rzeczywistym.",
+        text: "Firebase Firestore syncs the data in real time.",
       },
       {
-        title: "Bezpieczeństwo",
-        text: "System ról i uprawnień dostępu do danych.",
+        title: "Security",
+        text: "A system of roles and permissions for data access.",
       },
     ],
     note: {
-      title: "Testy obciążeniowe",
-      text: "Projekt przeszedł rygorystyczne testy obciążeniowe i działał stabilnie przy tysiącach jednoczesnych zapytań.",
+      title: "Load testing",
+      text: "The project went through rigorous load tests and stayed stable under thousands of concurrent queries.",
     },
     links: [],
   },
@@ -302,11 +308,3 @@ export function getProject(slug: string) {
 export function projectLayers(project: Project) {
   return layers.filter((layer) => project.stack[layer.id]?.length);
 }
-
-/** The projects that use each layer, in the order of the project list. */
-export const projectsByLayer = Object.fromEntries(
-  layers.map((layer) => [
-    layer.id,
-    projects.filter((project) => project.stack[layer.id]?.length),
-  ]),
-) as Record<LayerId, Project[]>;

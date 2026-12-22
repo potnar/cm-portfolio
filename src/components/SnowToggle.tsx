@@ -17,7 +17,7 @@ export function SnowToggle() {
       className="hidden size-11 items-center justify-center rounded-md border-[1.5px] border-border-strong text-muted transition-colors hover:border-foreground aria-pressed:text-primary-bright winter:inline-flex"
     >
       <Snowflake aria-hidden className="size-5" />
-      <span className="sr-only">Padający śnieg</span>
+      <span className="sr-only">Falling snow</span>
     </button>
   );
 }

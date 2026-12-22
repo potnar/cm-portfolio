@@ -3,7 +3,7 @@
 // and browsers receive: head tags, heading outline, link and image accessibility, and the weight
 // of the JS, CSS and fonts the page loads.
 //
-// usage: node audit.mjs [--dir <app dir>] [--lang pl] [--js-budget 200] [--json]
+// usage: node audit.mjs [--dir <app dir>] [--lang en] [--js-budget 200] [--json]
 //   --dir        directory holding the build (default: current directory)
 //   --lang       expected <html lang>; a different value is reported as a finding
 //   --js-budget  gzip kB of JavaScript per route above which a finding is reported (default: 200)

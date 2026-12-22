@@ -6,16 +6,15 @@ const base =
   "relative inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors";
 
 const variants = {
-  primary:
-    "bg-primary text-white shadow-[0_0_32px_-6px] shadow-primary hover:bg-primary-hover",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
   outline:
     "border-[1.5px] border-border-strong text-foreground hover:border-foreground",
   quiet: "text-foreground hover:text-primary-bright",
-  light: "bg-white text-band hover:bg-band-muted",
+  ink: "bg-band-foreground text-band hover:bg-band-muted",
 };
 
 /** The filled variants carry snow in winter (see `Snowy`). */
-const snowyVariants = new Set<keyof typeof variants>(["primary", "light"]);
+const snowyVariants = new Set<keyof typeof variants>(["primary", "ink"]);
 
 const sizes = {
   sm: "min-h-11 px-5 text-base",

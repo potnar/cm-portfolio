@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.5.0",
     "@types/three": "^0.182.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.562.0",
